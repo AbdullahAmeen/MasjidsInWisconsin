@@ -14,17 +14,22 @@
 </head>
 <body>
 
-<header class="top">
-    <img src="img/Masjid.png" alt="" width="60" height="46">
-    <div>
-        <h1>Masjids in Wisconsin</h1>
-        <p>Masjids and Islamic centers across the state</p>
-    </div>
+<header class="top" id="top">
+    <h1>Masjids in Wisconsin</h1>
+    <p id="next"></p>
 </header>
 
 <main id="map" aria-label="Map of masjids"></main>
 
-<section class="panel" aria-label="Masjids">
+<section class="panel" aria-label="Masjids and resources">
+    <nav class="tabs" aria-label="Sections">
+        <button type="button" data-tab="masjids">Masjids</button>
+        <button type="button" data-tab="quran">Quran</button>
+        <button type="button" data-tab="more">Resources</button>
+        <button type="button" data-tab="about">About</button>
+    </nav>
+    <div class="pages">
+    <div id="page-masjids">
     <div id="list-view">
         <div class="tools">
             <input id="search" type="search" placeholder="Search by name, city or ZIP" aria-label="Search by name, city or ZIP" autocomplete="off">
@@ -34,6 +39,41 @@
         <ul id="list"></ul>
     </div>
     <article id="detail" tabindex="-1" hidden></article>
+    </div>
+
+    <div id="page-quran" hidden>
+        <div class="card verse" id="verse"><h2>Verse of the day</h2></div>
+        <div class="choices">
+            <label>Surah <select id="surah"></select></label>
+            <label>Translation <select id="translation"></select></label>
+        </div>
+        <div id="reader" aria-live="polite"></div>
+    </div>
+
+    <div id="page-more" hidden>
+        <div class="card dates" id="dates"></div>
+        <div class="card tasbih">
+            <h2>Tasbih counter</h2>
+            <button type="button" id="bead"><b id="bead-count">0</b><span id="bead-text">SubhanAllah</span></button>
+            <button type="button" id="bead-reset">Start again</button>
+        </div>
+        <div id="links"></div>
+    </div>
+
+    <div id="page-about" hidden>
+        <div class="card about">
+            <h2>Abdullah Ameen</h2>
+            <p>I made this map to help people find masjids and Islamic centers in Wisconsin.</p>
+            <p>Do you have an idea or a thought? Is a masjid missing, or are its details out of date? Please write to me.</p>
+            <a class="write" id="write">Contact the author</a>
+        </div>
+        <div class="card about">
+            <h2>Good to know</h2>
+            <p>Prayer times here are calculated, so ask your masjid for its iqamah and Jumu’ah times. Phone numbers and addresses can change.</p>
+            <p>The Quran text, translations and recitation (Mishary Alafasy) come from <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>. The map is built with <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Other websites linked here are run by others.</p>
+        </div>
+    </div>
+    </div>
 </section>
 
 <script src="js/leaflet.js"></script>
@@ -42,6 +82,7 @@
 <script src="js/adhan.min.js"></script>
 <script src="js/Masjids_Location.js"></script>
 <script src="js/script.js"></script>
+<script src="js/extras.js"></script>
 
 </body>
 </html>
