@@ -2,23 +2,46 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Islamic Center or Masjids in Wisconsin</title>
+    <title>Masjids in Wisconsin</title>
+    <meta name="description" content="Find a masjid or Islamic center in Wisconsin: map, today's prayer times, directions, phone numbers and photos.">
+    <meta name="theme-color" content="#054150">
 
     <link rel="icon" href="img/Masjid.png">
     <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/MarkerCluster.css">
     <link rel="stylesheet" href="css/style.css">
-
 </head>
 <body>
 
-    <div id="map"></div>
+<header class="top">
+    <img src="img/Masjid.png" alt="" width="60" height="46">
+    <div>
+        <h1>Masjids in Wisconsin</h1>
+        <p>Masjids and Islamic centers across the state</p>
+    </div>
+</header>
+
+<main id="map" aria-label="Map of masjids"></main>
+
+<section class="panel" aria-label="Masjids">
+    <div id="list-view">
+        <div class="tools">
+            <input id="search" type="search" placeholder="Search by name, city or ZIP" aria-label="Search by name, city or ZIP" autocomplete="off">
+            <button id="near" type="button">Near me</button>
+        </div>
+        <p id="status" role="status"></p>
+        <ul id="list"></ul>
+    </div>
+    <article id="detail" tabindex="-1" hidden></article>
+</section>
 
 <script src="js/leaflet.js"></script>
 <script src="js/smooth-wheel.js"></script>
+<script src="js/leaflet.markercluster.js"></script>
+<script src="js/adhan.min.js"></script>
 <script src="js/Masjids_Location.js"></script>
 <script src="js/script.js"></script>
-    
+
 </body>
 </html>
