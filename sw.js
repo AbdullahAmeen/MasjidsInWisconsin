@@ -2,8 +2,9 @@
 // The app's own files: newest from the network, or the stored copy when offline.
 // Photos and Quran text: the stored copy first, because they don't change.
 // Map tiles and recitations are not stored.
-// Change the number to throw away old copies, for example after replacing a photo.
-var store = 'masjids-1';
+// Raise the version, here and in index.html (?v=), after changing a css or js file or replacing a photo.
+var version = 2;
+var store = 'masjids-' + version;
 var files = [
     './', 'manifest.webmanifest',
     'css/leaflet.css', 'css/MarkerCluster.css', 'css/style.css',
@@ -12,7 +13,10 @@ var files = [
     'js/Masjids_Location.js', 'js/masjid-details.js', 'js/script.js', 'js/extras.js', 'js/azan.js',
     'audio/shalqar-2.mp3', 'audio/shalqar-4.mp3', 'audio/makkah-2.mp3', 'audio/makkah-4.mp3', 'audio/azeez-2.mp3', 'audio/azeez-4.mp3',
     'img/Masjid.png', 'img/layers.svg', 'img/pattern.svg', 'img/skyline.svg', 'img/icon-192.png'
-];
+].map(function(file) {
+    // the same address as in index.html, and past the browser's own cache
+    return new Request(/\.(css|js)$/.test(file) ? file + '?v=' + version : file, {cache: 'reload'});
+});
 
 self.addEventListener('install', function(e) {
     e.waitUntil(caches.open(store).then(function(cache) { return cache.addAll(files); }).then(function() { return self.skipWaiting(); }));

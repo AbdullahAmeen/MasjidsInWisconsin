@@ -27,12 +27,13 @@
         })();
     </script>
 
+    <!-- After changing a css or js file, raise every ?v= here and the version in sw.js, so that browsers don't mix old and new files -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="img/icon-192.png">
     <link rel="apple-touch-icon" href="img/icon-apple.png">
-    <link rel="stylesheet" href="css/leaflet.css">
-    <link rel="stylesheet" href="css/MarkerCluster.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/leaflet.css?v=2">
+    <link rel="stylesheet" href="css/MarkerCluster.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
@@ -118,15 +119,15 @@
 <dialog id="azan" aria-label="Azan alert"></dialog>
 <div id="azan-banner" role="alert" hidden></div>
 
-<script src="js/leaflet.js"></script>
-<script src="js/smooth-wheel.js"></script>
-<script src="js/leaflet.markercluster.js"></script>
-<script src="js/adhan.min.js"></script>
-<script src="js/Masjids_Location.js"></script>
-<script src="js/masjid-details.js"></script>
-<script src="js/script.js"></script>
-<script src="js/extras.js"></script>
-<script src="js/azan.js"></script>
+<script src="js/leaflet.js?v=2"></script>
+<script src="js/smooth-wheel.js?v=2"></script>
+<script src="js/leaflet.markercluster.js?v=2"></script>
+<script src="js/adhan.min.js?v=2"></script>
+<script src="js/Masjids_Location.js?v=2"></script>
+<script src="js/masjid-details.js?v=2"></script>
+<script src="js/script.js?v=2"></script>
+<script src="js/extras.js?v=2"></script>
+<script src="js/azan.js?v=2"></script>
 
 </body>
 </html>
