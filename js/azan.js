@@ -4,10 +4,12 @@
 // To add a voice: put NAME-2.mp3 and NAME-4.mp3 in audio/, and add it here, in sw.js and on the About page.
 // Uses make(), plainButton(), remember(), prayerTimes(), clock() and masjids from script.js, stopPlaying() from extras.js.
 
-var azanVoices = [['shalqar', 'Shalqar masjid'], ['makkah', 'Makkah'], ['azeez', 'Aaqib Azeez (shortest)']];
-var azan = {on: false, voice: 'shalqar', count: 4, place: 'islamic-center-of-madison', prayers: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], before: 0, awake: false, spot: null};
+var azanVoices = [['makkah', 'Makkah'], ['shalqar', 'Shalqar masjid'], ['azeez', 'Aaqib Azeez (shortest)']];
+var azan = {on: false, voice: 'makkah', picked: false, count: 4, place: 'islamic-center-of-madison', prayers: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], before: 0, awake: false, spot: null};
 try { Object.assign(azan, JSON.parse(remember('azan')) || {}); } catch (e) {}
 
+// Shalqar was the first default and was saved for everyone; keep it only for those who chose it
+if (azan.voice === 'shalqar' && !azan.picked) azan.voice = 'makkah';
 if (!azanVoices.some(function(voice) { return voice[0] === azan.voice; })) azan.voice = azanVoices[0][0];
 
 var azanBox = document.getElementById('azan');
@@ -220,7 +222,7 @@ function drawAzan() {
 
     azanBox.textContent = '';
     azanBox.append(make('h2', '', 'Azan alert'), azanNext, power, place, message,
-        choice('Voice', azanVoices, azan.voice, function(value) { azan.voice = value; saveAzan(); playAzan().catch(function() {}); }),
+        choice('Voice', azanVoices, azan.voice, function(value) { azan.voice = value; azan.picked = true; saveAzan(); playAzan().catch(function() {}); }),
         choice('Allahu Akbar', [[2, '2 times'], [4, '4 times']], azan.count, function(value) { azan.count = Number(value); saveAzan(); }),
         choice('When', [[0, 'At the prayer time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before']],
             azan.before, function(value) { azan.before = Number(value); saveAzan(); }),
