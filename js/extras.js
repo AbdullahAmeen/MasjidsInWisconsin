@@ -333,7 +333,7 @@ resources.forEach(function(group) {
 
 
 // ---------- Author ----------
-document.getElementById('write').href = writeTo('Masjids in Wisconsin: an idea');
+document.getElementById('write').href = writeTo('My Masjid: an idea');
 
 
 // ---------- The map in numbers ----------
