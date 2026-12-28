@@ -71,7 +71,7 @@ var masjids = masjidsinwisconsin.features.map(function(feature) {
         address: p.Address,
         city: place[place.length - 2] + ', ' + place[place.length - 1].slice(0, 2),
         phone: p.Contact,
-        photo: image ? image[1] : 'img/Masjid.png',
+        photo: image ? image[1] : 'img/Masjid.png?v=10',
         drawn: !image,      // no photo yet: show the drawing
         website: website ? website[1] : '',
         id: id,
@@ -91,7 +91,7 @@ masjids.sort(function(a, b) { return a.name.localeCompare(b.name); });
 function pin(size, chosen) {
     return L.divIcon({
         className: 'pin' + (chosen ? ' chosen' : ''),
-        html: '<img src="img/Masjid.png" alt="">',
+        html: '<img src="img/Masjid.png?v=10" alt="">',
         iconSize: [size, size]
     });
 }

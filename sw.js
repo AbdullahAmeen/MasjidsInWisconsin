@@ -2,8 +2,9 @@
 // The app's own files: newest from the network, or the stored copy when offline.
 // Photos and Quran text: the stored copy first, because they don't change.
 // Map tiles and recitations are not stored.
-// Raise the version, here and in index.html (?v=), after changing a css or js file or replacing a photo.
-var version = 7;
+// Raise the version after changing a css or js file or replacing a photo: here, in index.html (?v=),
+// and after Masjid.png in css/style.css and js/script.js.
+var version = 10;
 var store = 'masjids-' + version;
 var files = [
     './', 'privacy.html', 'manifest.webmanifest',
@@ -15,7 +16,7 @@ var files = [
     'img/Masjid.png', 'img/layers.svg', 'img/pattern.svg', 'img/skyline.svg', 'img/icon-192.png'
 ].map(function(file) {
     // the same address as in index.html, and past the browser's own cache
-    return new Request(/\.(css|js)$/.test(file) ? file + '?v=' + version : file, {cache: 'reload'});
+    return new Request(/\.(css|js)$|Masjid\.png$/.test(file) ? file + '?v=' + version : file, {cache: 'reload'});
 });
 
 self.addEventListener('install', function(e) {
