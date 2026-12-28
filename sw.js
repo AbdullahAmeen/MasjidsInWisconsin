@@ -3,7 +3,7 @@
 // Photos and Quran text: the stored copy first, because they don't change.
 // Map tiles and recitations are not stored.
 // Raise the version, here and in index.html (?v=), after changing a css or js file or replacing a photo.
-var version = 6;
+var version = 7;
 var store = 'masjids-' + version;
 var files = [
     './', 'privacy.html', 'manifest.webmanifest',

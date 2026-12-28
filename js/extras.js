@@ -333,7 +333,7 @@ resources.forEach(function(group) {
 
 
 // ---------- Author ----------
-document.getElementById('write').href = writeTo('My Masjid: an idea');
+document.getElementById('write').href = writeTo('Minaret Map: an idea');
 
 
 // ---------- The map in numbers ----------
