@@ -3,22 +3,25 @@
 
 // ---------- Quran ----------
 var quranService = 'https://api.alquran.cloud/v1/';
-var translations = [
-    ['en.sahih', 'English: Saheeh International'],
-    ['en.yusufali', 'English: Yusuf Ali'],
-    ['en.pickthall', 'English: Pickthall'],
-    ['ps.abdulwali', 'Pashto: Abdul Wali'],
-    ['dari', 'Dari: Muhammad Anwar Badakhshani'],
-    ['ur.jalandhry', 'Urdu: Jalandhry'],
-    ['es.cortes', 'Spanish: Cortes'],
-    ['so.abduh', 'Somali: Abduh'],
-    ['sq.ahmeti', 'Albanian: Ahmeti'],
-    ['tr.diyanet', 'Turkish: Diyanet'],
-    ['my.ghazi', 'Burmese: Ghazi'],
-    ['bn.bengali', 'Bengali: Muhiuddin Khan'],
-    ['fr.hamidullah', 'French: Hamidullah'],
-    ['id.indonesian', 'Indonesian']
+var translations = [      // code, language, translator
+    ['en.sahih', 'English', 'Saheeh International'],
+    ['en.yusufali', 'English', 'Yusuf Ali'],
+    ['en.pickthall', 'English', 'Pickthall'],
+    ['ps.abdulwali', 'Pashto', 'Abdul Wali'],
+    ['dari', 'Dari', 'Muhammad Anwar Badakhshani'],
+    ['ur.jalandhry', 'Urdu', 'Jalandhry'],
+    ['es.cortes', 'Spanish', 'Cortes'],
+    ['so.abduh', 'Somali', 'Abduh'],
+    ['sq.ahmeti', 'Albanian', 'Ahmeti'],
+    ['tr.diyanet', 'Turkish', 'Diyanet'],
+    ['my.ghazi', 'Burmese', 'Ghazi'],
+    ['bn.bengali', 'Bengali', 'Muhiuddin Khan'],
+    ['fr.hamidullah', 'French', 'Hamidullah'],
+    ['id.indonesian', 'Indonesian'],
+    ['ar.muyassar', 'Arabic', 'Tafsir al-Muyassar']
 ];
+var firstTranslation = {en: 'en.sahih', ar: 'ar.muyassar', ps: 'ps.abdulwali', fa: 'dari'}[language];
+var translationKey = rightToLeft ? 'translation-' + language : 'translation';        // each language remembers its own
 var dailyVerses = ['2:152', '2:153', '2:186', '2:255', '2:286', '3:139', '3:200', '4:36', '5:8', '7:56', '13:28', '14:7',
     '16:90', '16:97', '17:23', '20:114', '25:63', '29:69', '30:21', '31:17', '33:41', '39:53', '40:60', '41:34', '49:10',
     '49:13', '50:16', '57:4', '64:11', '65:3', '94:6'];
@@ -52,17 +55,33 @@ function askSurah(number, translation) {
     });
 }
 
+// One verse, "2:152", in the same form
+function askVerse(verse, translation) {
+    if (translation !== 'dari') return ask('ayah/' + verse + '/editions/quran-uthmani,' + translation);
+    var dari = fetch('https://quranenc.com/api/v1/translation/aya/dari_badkhashani/' + verse.replace(':', '/')).then(function(answer) {
+        if (!answer.ok) throw new Error('QuranEnc: ' + answer.status);
+        return answer.json();
+    });
+    return Promise.all([ask('ayah/' + verse + '/quran-uthmani'), dari]).then(function(both) {
+        return [both[0], {edition: {language: 'prs', direction: 'rtl'}, text: both[1].result.translation}];
+    });
+}
+
+function translatorName(code) {
+    return t(translations.filter(function(row) { return row[0] === code; })[0][2]);
+}
+
 function noQuran(place, retry) {
     place.textContent = '';
-    var message = make('p', 'note', 'The Quran text didn\u2019t load. Check your connection, or read on ');
-    var other = make('a', '', 'Quran.com');
+    var other = make('a');
     other.href = 'https://quran.com';
     other.target = '_blank';
     other.rel = 'noopener';
-    var again = make('button', '', 'Try again');
+    var again = make('button', '', t('Try again'));
     again.type = 'button';
     again.addEventListener('click', retry);
-    message.append(other, '. ', again);
+    var message = fillText(make('p', 'note'), t('The Quran text didn\u2019t load. Check your connection, or read on <1>Quran.com</1>. '), [other]);
+    message.append(again);
     place.append(message);
 }
 
@@ -91,7 +110,7 @@ function stopPlaying() {
     player.pause();
     if (!playing) return;
     playing.classList.remove('playing');
-    playing.querySelector('button').textContent = 'Listen';
+    playing.querySelector('button').textContent = t('Listen');
     playing = null;
 }
 
@@ -99,12 +118,12 @@ function play(verse) {
     stopPlaying();
     playing = verse;
     verse.classList.add('playing');
-    verse.querySelector('button').textContent = 'Stop';
+    verse.querySelector('button').textContent = t('Stop');
     player.src = 'https://cdn.islamic.network/quran/audio/64/ar.alafasy/' + verse.dataset.number + '.mp3';
     player.play().catch(function(error) {
         if (error.name === 'AbortError' || playing !== verse) return;
         stopPlaying();
-        verse.querySelector('button').textContent = 'Couldn\u2019t play. Try again';
+        verse.querySelector('button').textContent = t('Couldn\u2019t play. Try again');
     });
 }
 
@@ -120,15 +139,16 @@ function readSurah() {
     var request = ++latest;
     var number = surahSelect.value;
     remember('surah', number);
-    remember('translation', translationSelect.value);
+    remember(translationKey, translationSelect.value);
     reader.textContent = '';
-    reader.append(make('p', 'note', 'Loading\u2026'));
+    reader.append(make('p', 'note', t('Loading\u2026')));
     askSurah(number, translationSelect.value).then(function(both) {
         if (request !== latest) return;
         var surah = both[0];
         reader.textContent = '';
-        reader.append(make('h2', '', surah.englishName),
-            make('p', 'note', surah.englishNameTranslation + ' \u00b7 ' + surah.numberOfAyahs + ' verses \u00b7 ' + surah.revelationType));
+        reader.append(make('h2', '', rightToLeft ? surah.name : surah.englishName),
+            make('p', 'note', rightToLeft ? t('Verses: {n}', {n: surah.numberOfAyahs}) + ' \u00b7 ' + t(surah.revelationType)
+                : surah.englishNameTranslation + ' \u00b7 ' + surah.numberOfAyahs + ' verses \u00b7 ' + surah.revelationType));
         surah.ayahs.forEach(function(ayah, i) {
             var text = ayah.text;
             var parts = i === 0 && surah.number !== 1 ? splitBismillah(text) : null;
@@ -138,9 +158,9 @@ function readSurah() {
             }
             var verse = make('div', 'ayah');
             verse.dataset.number = ayah.number;
-            var listen = make('button', '', 'Listen');
+            var listen = make('button', '', t('Listen'));
             listen.type = 'button';
-            listen.setAttribute('aria-label', 'Listen to verse ' + ayah.numberInSurah);
+            listen.setAttribute('aria-label', t('Listen to verse {n}', {n: ayah.numberInSurah}));
             listen.addEventListener('click', function() { playing === verse ? stopPlaying() : play(verse); });
             verse.append(arabic(text), meaning(ayah.numberInSurah + '. ' + both[1].ayahs[i].text, both[1].edition), listen);
             reader.append(verse);
@@ -153,28 +173,29 @@ function readSurah() {
 function dailyVerse() {
     var place = document.getElementById('verse');
     var day = Math.floor(wisconsinDay(0).getTime() / 86400000);
-    ask('ayah/' + dailyVerses[day % dailyVerses.length] + '/editions/quran-uthmani,en.sahih').then(function(both) {
+    askVerse(dailyVerses[day % dailyVerses.length], firstTranslation).then(function(both) {
         var words = both[1].text;
         // a quotation that starts or ends in another verse leaves a single quote mark here
         if (words.split('"').length % 2 === 0) words = words.replace('"', '');
         place.append(arabic(both[0].text), meaning(words, both[1].edition),
-            make('p', 'where', both[0].surah.englishName + ' ' + both[0].surah.number + ':' + both[0].numberInSurah + ' \u00b7 Saheeh International'));
+            make('p', 'where', rightToLeft ? both[0].surah.name + ' ' + isolate(both[0].surah.number + ':' + both[0].numberInSurah) + ' \u00b7 ' + translatorName(firstTranslation)
+                : both[0].surah.englishName + ' ' + both[0].surah.number + ':' + both[0].numberInSurah + ' \u00b7 Saheeh International'));
     }).catch(function() { place.hidden = true; });
 }
 
 function startQuran() {
     if (quranStarted) return;
     quranStarted = true;
-    translations.forEach(function(t) { translationSelect.add(new Option(t[1], t[0])); });
-    translationSelect.value = remember('translation') || 'en.sahih';
-    if (!translationSelect.value) translationSelect.value = 'en.sahih';
+    translations.forEach(function(row) { translationSelect.add(new Option(t(row[1]) + (row[2] ? ': ' + (words[row[2]] ? t(row[2]) : isolate(row[2])) : ''), row[0])); });
+    translationSelect.value = remember(translationKey) || firstTranslation;
+    if (!translationSelect.value) translationSelect.value = firstTranslation;
     dailyVerse();
     loadSurahs();
 }
 
 function loadSurahs() {
     ask('surah').then(function(surahs) {
-        surahs.forEach(function(s) { surahSelect.add(new Option(s.number + '. ' + s.englishName, s.number)); });
+        surahs.forEach(function(s) { surahSelect.add(new Option(s.number + '. ' + (rightToLeft ? s.name : s.englishName), s.number)); });
         surahSelect.value = remember('surah') || '1';
         if (!surahSelect.value) surahSelect.value = '1';
         readSurah();
@@ -187,20 +208,18 @@ translationSelect.addEventListener('change', readSurah);
 
 // ---------- Islamic dates ----------
 var specialDays = {
-    '1/1': 'Islamic New Year', '1/10': 'Day of Ashura', '9/1': 'First day of Ramadan',
-    '10/1': 'Eid al-Fitr', '12/9': 'Day of Arafah', '12/10': 'Eid al-Adha'
+    '1/1': t('Islamic New Year'), '1/10': t('Day of Ashura'), '9/1': t('First day of Ramadan'),
+    '10/1': t('Eid al-Fitr'), '12/9': t('Day of Arafah'), '12/10': t('Eid al-Adha')
 };
 
 function drawDates() {
     var place = document.getElementById('dates');
     place.textContent = '';
     var now = wisconsinDay(0);
-    var start = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12);
-    place.append(make('h2', '', 'Islamic dates'), make('p', 'big', hijri(now)));
+    place.append(make('h2', '', t('Islamic dates')), make('p', 'big', hijri(now)));
     var table = make('table');
     var found = {};
     for (var i = 0; i < 360; i++) {
-        var date = new Date(start + i * 86400000);
         var parts = hijriParts(wisconsinDay(i));
         var name = specialDays[parts.month + '/' + parts.day];
         if (!name || found[name]) continue;
@@ -210,10 +229,10 @@ function drawDates() {
         head.scope = 'row';
         line.append(head);
         var cell = line.insertCell();
-        cell.textContent = date.toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
-        cell.append(make('small', '', i === 0 ? 'today' : i === 1 ? 'tomorrow' : 'in ' + i + ' days'));
+        cell.textContent = dateText(wisconsinDay(i), 'short', true);
+        cell.append(make('small', '', i === 0 ? t('today') : i === 1 ? t('tomorrow') : rightToLeft ? t('in {days}', {days: daysText(i)}) : 'in ' + i + ' days'));
     }
-    place.append(table, make('p', 'note', 'Expected dates from the Umm al-Qura calendar. Your masjid may announce a different day, based on moon sighting. Each Islamic day begins at sunset the evening before.'));
+    place.append(table, make('p', 'note', t('Expected dates from the Umm al-Qura calendar. Your masjid may announce a different day, based on moon sighting. Each Islamic day begins at sunset the evening before.')));
 }
 
 
@@ -226,18 +245,18 @@ function drawRamadanCard() {
     cardMasjid = chosen || cardMasjid || mine || masjids.filter(isSaved)[0] || masjids.filter(function(m) { return m.id === 'islamic-center-of-madison'; })[0];
     var month = ramadan();
     var select = make('select');
-    masjids.forEach(function(m) { select.add(new Option(m.name, m.id)); });
+    masjids.forEach(function(m) { select.add(new Option(isolate(m.name), m.id)); });
     select.value = cardMasjid.id;
     select.addEventListener('change', function() {
         cardMasjid = masjids.filter(function(m) { return m.id === select.value; })[0];
     });
-    var label = make('label', 'pick', 'Masjid');
+    var label = make('label', 'pick', t('Masjid'));
     label.append(select);
     place.textContent = '';
-    place.append(make('h2', '', 'Ramadan ' + month.year),
-        make('p', '', month.first > 0 ? 'Expected to begin on ' + dayName(month.first) + ', in ' + month.first + (month.first === 1 ? ' day.' : ' days.')
-            : 'Today is day ' + (1 - month.first) + '. Ramadan Mubarak!'),
-        label, plainButton('See suhoor and iftar times', 'write', function() { showRamadan(cardMasjid); }));
+    place.append(make('h2', '', t('Ramadan {year}', {year: month.year})),
+        make('p', '', month.first > 0 ? t('Expected to begin on {date}, in {days}.', {date: dayName(month.first), days: daysText(month.first)})
+            : t('Today is day {n}. Ramadan Mubarak!', {n: 1 - month.first})),
+        label, plainButton(t('See suhoor and iftar times'), 'write', function() { showRamadan(cardMasjid); }));
 }
 
 // Hours between Wisconsin and UTC on a day counted from today
@@ -256,14 +275,14 @@ function drawClockCard() {
     if (place.hidden) return;
     var summer = clockOffset(0) === 'GMT-5';
     place.textContent = '';
-    place.append(make('h2', '', 'Daylight saving time'),
-        make('p', '', 'It is ' + (summer ? 'on' : 'off') + ' now. Clocks go ' + (summer ? 'back' : 'forward') + ' one hour on ' + dayName(change) + '.'),
-        make('p', '', 'You don\u2019t need to change anything: prayer times, Ramadan times and the azan alert adjust by themselves.'),
-        plainButton('See the times around the change', 'write', function() {
-            showTimes(cardMasjid, 'Clocks go ' + (summer ? 'back' : 'forward') + ' one hour on ' + dayName(change) + '. These times already include it. ISNA method, ' + asrName() + ' Asr.',
-                Math.max(0, change - 4), change + 4, ['Day'].concat(prayers.map(function(p) { return p[0]; })), prayers.map(function(p) { return p[1]; }));
+    place.append(make('h2', '', t('Daylight saving time')),
+        make('p', '', t(summer ? 'It is on now. Clocks go back one hour on {date}.' : 'It is off now. Clocks go forward one hour on {date}.', {date: dayName(change)})),
+        make('p', '', t('You don\u2019t need to change anything: prayer times, Ramadan times and the azan alert adjust by themselves.')),
+        plainButton(t('See the times around the change'), 'write', function() {
+            showTimes(cardMasjid, t('Clocks go ' + (summer ? 'back' : 'forward') + ' one hour on {date}. These times already include it. ISNA method, ' + asrName() + ' Asr.', {date: dayName(change)}),
+                Math.max(0, change - 4), change + 4, [t('Day')].concat(prayers.map(function(p) { return p[0]; })), prayers.map(function(p) { return p[1]; }));
         }),
-        make('p', 'note', 'Jumu\u2019ah and iqamah times are set by each masjid, and many change them around this date.'));
+        make('p', 'note', t('Jumu\u2019ah and iqamah times are set by each masjid, and many change them around this date.')));
 }
 
 
@@ -273,7 +292,7 @@ var beads = 0;
 function drawBeads() {
     var step = beads <= 33 ? [beads, 'SubhanAllah'] : beads <= 66 ? [beads - 33, 'Alhamdulillah'] : [beads - 66, 'Allahu Akbar'];
     document.getElementById('bead-count').textContent = step[0];
-    document.getElementById('bead-text').textContent = step[1];
+    document.getElementById('bead-text').textContent = t(step[1]);
 }
 
 document.getElementById('bead').addEventListener('click', function() {
@@ -323,12 +342,12 @@ resources.forEach(function(group) {
         a.href = site[1];
         a.target = '_blank';
         a.rel = 'noopener';
-        a.append(make('b', '', site[0]), make('span', '', site[2]));
+        a.append(make('b', '', site[0]), make('span', '', t(site[2])));
         var item = make('li');
         item.append(a);
         links.append(item);
     });
-    document.getElementById('links').append(make('h2', 'group-title', group[0]), links);
+    document.getElementById('links').append(make('h2', 'group-title', t(group[0])), links);
 });
 
 
@@ -347,10 +366,10 @@ function countOf(test) { return masjids.filter(test).length; }
         [countOf(function(m) { return m.services.indexOf('school') !== -1; }), 'with children\u2019s classes']
     ].forEach(function(fact) {
         var item = make('li');
-        item.append(make('b', '', String(fact[0])), make('span', '', fact[1]));
+        item.append(make('b', '', String(fact[0])), make('span', '', t(fact[1])));
         document.getElementById('numbers').append(item);
     });
-    document.getElementById('checked').textContent = 'Details last checked on ' + detailsChecked + '.';
+    document.getElementById('checked').textContent = t('Details last checked on {date}.', {date: dateText(new Date(detailsChecked), '', true)});
 })();
 
 

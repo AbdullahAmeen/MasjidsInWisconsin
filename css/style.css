@@ -153,7 +153,7 @@ button{ cursor: pointer; }
     gap: 14px;
     width: 100%;
     padding: 10px 14px 10px 10px;
-    text-align: left;
+    text-align: start;
     color: inherit;
     background: var(--surface);
     border: 0;
@@ -189,7 +189,7 @@ button{ cursor: pointer; }
     content: "";
     display: block;
     height: 100%;
-    background: url("../img/Masjid.png?v=11") 50% 84% / 82% auto no-repeat;
+    background: url("../img/Masjid.png?v=12") 50% 84% / 82% auto no-repeat;
     filter: drop-shadow(1.5px 2px 1.5px rgba(0, 25, 32, 0.55));
 }
 .arch .drawing::after{       /* the frame's shadow, falling inward from the top left */
@@ -209,7 +209,7 @@ button{ cursor: pointer; }
 .back{      /* the way back to the list: gold, so that it is easy to find */
     position: absolute;
     top: 12px;
-    left: 12px;
+    inset-inline-start: 12px;
     z-index: 1;
     min-height: 44px;
     padding: 0 20px;
@@ -278,12 +278,12 @@ button{ cursor: pointer; }
 .prayers .date{ margin: 0 12px 8px; font-size: 14px; color: #cfe0e3; }
 .times{ width: 100%; border-collapse: separate; border-spacing: 0; }
 .times th, .times td{ padding: 8px 12px; }
-.times th{ text-align: left; font-weight: 500; }
-.times td{ text-align: right; font-variant-numeric: tabular-nums; }
+.times th{ text-align: start; font-weight: 500; }
+.times td{ text-align: end; font-variant-numeric: tabular-nums; }
 .times .next th, .times .next td{ font-weight: 700; color: var(--teal-dark); background: var(--gold); }
-.times .next th{ border-radius: 10px 0 0 10px; }
-.times .next td{ border-radius: 0 10px 10px 0; }
-.times small{ margin-left: 8px; font-size: 14px; font-weight: 500; }
+.times .next th{ border-start-start-radius: 10px; border-end-start-radius: 10px; }
+.times .next td{ border-start-end-radius: 10px; border-end-end-radius: 10px; }
+.times small{ margin-inline-start: 8px; font-size: 14px; font-weight: 500; }
 .body .note{ margin-bottom: 8px; font-size: 14px; color: var(--muted); }
 
 img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linear-gradient(#cfe3e6, #f3ecd2) !important; }
@@ -339,8 +339,8 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .dates .big{ margin: 0 0 8px; font-size: 18px; font-weight: 600; }
 .dates table{ width: 100%; border-collapse: collapse; }
 .dates th, .dates td{ padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
-.dates th{ text-align: left; font-weight: 600; }
-.dates td{ text-align: right; }
+.dates th{ text-align: start; font-weight: 600; }
+.dates td{ text-align: end; }
 .dates small{ display: block; font-size: 14px; color: var(--muted); }
 
 .tasbih{ text-align: center; }
@@ -403,6 +403,17 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
     border-radius: 50%;
     animation: spread 2s ease-out infinite;
 }
+.pin::after{        /* a glass ball around the masjid: darker towards the edge, a soft light at the top left, a glow below */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse 34% 20% at 36% 17%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.25) 60%, transparent),
+        radial-gradient(ellipse 45% 16% at 56% 95%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(circle at 44% 38%, transparent 52%, rgba(0, 35, 48, 0.2) 72%, rgba(0, 30, 42, 0.55));
+    pointer-events: none;
+}
 @keyframes spread{ to{ transform: scale(1.8); opacity: 0; } }
 .leaflet-marker-icon:focus-visible{ outline: 3px solid var(--gold); }
 
@@ -435,7 +446,7 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 
 /* Gold line between the left panel and the map */
 @media (min-width: 761px){
-    .top, .panel{ border-right: 3px solid var(--gold); }
+    .top, .panel{ border-inline-end: 3px solid var(--gold); }
 }
 
 /* ---- Phones: map on top, list below ---- */
@@ -461,10 +472,10 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .top{ min-height: 226px; }
 .top::before{ bottom: 56px; height: 58px; background-size: auto 58px; }
 .top #hijri{ margin-top: 1px; font-size: 14px; color: #dbe9ec; }
-#theme, #azan-open{
+#theme, #azan-open, #language-open{
     position: absolute;
     top: 16px;
-    right: 14px;
+    inset-inline-end: 14px;
     z-index: 2;
     width: 40px;
     height: 40px;
@@ -474,10 +485,11 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
     border: 0;
     border-radius: 50%;
 }
-#azan-open{ right: 60px; }
+#azan-open{ inset-inline-end: 60px; }
+#language-open{ inset-inline-end: 106px; }
 #azan-open[aria-pressed="true"]{ color: var(--teal-dark); background: var(--gold); }
-#theme:hover, #azan-open:not([aria-pressed="true"]):hover{ background: var(--teal-dark); }
-#theme svg, #azan-open svg{ display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#theme:hover, #language-open:hover, #azan-open:not([aria-pressed="true"]):hover{ background: var(--teal-dark); }
+#theme svg, #azan-open svg, #language-open svg{ display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #theme .sun, [data-theme="dark"] #theme .moon{ display: none; }
 [data-theme="dark"] #theme .sun{ display: inline; }
 #strip{
@@ -549,7 +561,7 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .heart{
     position: absolute;
     top: 12px;
-    right: 12px;
+    inset-inline-end: 12px;
     z-index: 1;
     width: 40px;
     height: 40px;
@@ -572,8 +584,8 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 
 .jumuah table{ width: 100%; margin-bottom: 6px; border-collapse: collapse; }
 .jumuah th, .jumuah td{ padding: 6px 0; }
-.jumuah th{ font-weight: 500; text-align: left; }
-.jumuah td{ font-size: 18px; font-weight: 700; text-align: right; color: var(--strong); font-variant-numeric: tabular-nums; }
+.jumuah th{ font-weight: 500; text-align: start; }
+.jumuah td{ font-size: 18px; font-weight: 700; text-align: end; color: var(--strong); font-variant-numeric: tabular-nums; }
 
 .days{ display: flex; align-items: center; margin: 6px 4px 8px; }
 .days button{ flex: none; width: 40px; height: 40px; font-size: 26px; line-height: 1; color: white; background: rgba(255, 255, 255, 0.12); border: 0; border-radius: 50%; }
@@ -599,7 +611,7 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .qibla .needle, .qibla .hub{ fill: var(--accent); stroke: none; }
 
 .nearby{ margin: 0; padding: 0; list-style: none; }
-.nearby button{ display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; font-weight: 600; text-align: left; color: var(--accent); background: none; border: 0; }
+.nearby button{ display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; font-weight: 600; text-align: start; color: var(--accent); background: none; border: 0; }
 .nearby button:hover span{ text-decoration: underline; }
 .nearby small{ flex: none; font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -611,8 +623,8 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 #month p{ margin: 4px 0 12px; font-size: 14px; color: var(--muted); }
 .month-scroll{ min-height: 0; overflow: auto; }
 .month-scroll table{ width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.month-scroll th, .month-scroll td{ padding: 7px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
-.month-scroll th:first-child{ text-align: left; }
+.month-scroll th, .month-scroll td{ padding: 7px 6px; text-align: end; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.month-scroll th:first-child{ text-align: start; }
 .month-scroll thead th{ position: sticky; top: 0; background: var(--surface); }
 .month-scroll .friday > *{ font-weight: 700; background: var(--hover); }
 .month-actions{ display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; }
@@ -628,13 +640,13 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 }
 
 .month-scroll thead th{ white-space: normal; vertical-align: bottom; }
-.month-scroll .fast{ display: inline-block; min-width: 24px; margin-right: 6px; color: var(--accent); }
+.month-scroll .fast{ display: inline-block; min-width: 24px; margin-inline-end: 6px; color: var(--accent); }
 
 /* ---- Ramadan ---- */
 .ramadan table{ width: 100%; border-collapse: collapse; }
-.ramadan th, .ramadan td{ padding: 5px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.ramadan th, .ramadan td{ padding: 5px 0; text-align: end; font-variant-numeric: tabular-nums; }
 .ramadan thead th{ font-size: 14px; font-weight: 500; color: var(--muted); }
-.ramadan tbody th{ font-weight: 600; text-align: left; }
+.ramadan tbody th{ font-weight: 600; text-align: start; }
 .ramadan tbody td{ font-weight: 700; color: var(--strong); }
 .ramadan small{ display: block; font-weight: 500; color: var(--muted); }
 .ramadan-button{ width: 100%; min-height: 44px; margin: 8px 0 10px; font-weight: 600; color: var(--strong); background: var(--teal-tint); border: 0; border-radius: 12px; }
@@ -678,11 +690,11 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 
 /* ---- Visitors outside Wisconsin ---- */
 #away{ position: relative; border-top: 4px solid var(--gold); }
-#away h2{ padding-right: 36px; }
+#away h2{ padding-inline-end: 36px; }
 #away .prayers{ margin: 0; }
 #away .prayers h3{ margin-bottom: 8px; }
 #away .note:empty{ display: none; }
-.away-close{ position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; font-size: 24px; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 50%; }
+.away-close{ position: absolute; top: 6px; inset-inline-end: 6px; width: 40px; height: 40px; font-size: 24px; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 50%; }
 .away-close:hover{ background: var(--hover); }
 .away-links{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .away-links button, .away-links a{ min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--field); border-radius: 20px; }
@@ -694,10 +706,10 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 #mine .tag{ margin: 0 0 6px; }
 .iqamah{ width: 100%; border-collapse: collapse; }
 .iqamah th, .iqamah td{ padding: 6px 0; border-top: 1px solid var(--line); }
-.iqamah th{ font-weight: 500; text-align: left; }
-.iqamah td{ font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.iqamah th{ font-weight: 500; text-align: start; }
+.iqamah td{ font-weight: 700; text-align: end; font-variant-numeric: tabular-nums; }
 .notices{ margin: 0; padding: 0; list-style: none; }
-.notices li{ margin: 0 0 10px; padding: 10px 14px; background: var(--hover); border-left: 4px solid var(--gold); border-radius: 8px; }
+.notices li{ margin: 0 0 10px; padding: 10px 14px; background: var(--hover); border-inline-start: 4px solid var(--gold); border-radius: 8px; }
 .notices b, .notices span{ display: block; }
 .notices a{ color: var(--accent); }
 .follow{ width: 100%; min-height: 48px; margin: 0 0 14px; font-weight: 700; color: #032d38; background: var(--gold); border: 0; border-radius: 24px; }
@@ -710,7 +722,7 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 #finder .note:empty{ display: none; }
 .finder-day{ margin: 4px 0 12px; font-weight: 600; }
 .finder-list{ margin: 0; padding: 0; list-style: none; }
-.finder-list button{ display: block; width: 100%; padding: 10px 4px; text-align: left; color: var(--muted); background: none; border: 0; border-top: 1px solid var(--line); }
+.finder-list button{ display: block; width: 100%; padding: 10px 4px; text-align: start; color: var(--muted); background: none; border: 0; border-top: 1px solid var(--line); }
 .finder-list button:hover{ background: var(--hover); }
 .finder-list b, .finder-list span{ display: block; }
 .finder-list b, .finder-list .when{ color: var(--strong); }
@@ -757,6 +769,36 @@ button.write{ width: 100%; min-height: 48px; font-weight: 600; color: white; bac
 .credit-button{ flex: none; width: 32px; height: 32px; padding: 7px; color: white; background: none; border: 0; }
 .leaflet-container .credit-button svg{ display: block !important; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---- Choosing the language ---- */
+#language{ width: min(340px, calc(100vw - 24px)); padding: 18px; color: var(--text); background: var(--surface); border: 0; border-top: 4px solid var(--gold); border-radius: 16px; }
+#language::backdrop{ background: rgba(3, 30, 38, 0.65); }
+#language h2{ margin: 0 0 12px; font: 700 20px/1.4 var(--heading); color: var(--accent); }
+#language h2 span{ display: block; font-size: 16px; font-weight: 500; color: var(--muted); }
+#language button{ display: block; width: 100%; min-height: 50px; margin-top: 8px; font-size: 18px; font-weight: 600; text-align: center; color: var(--strong); background: var(--teal-tint); border: 2px solid transparent; border-radius: 14px; }
+#language button:hover{ background: var(--hover); }
+#language button[aria-pressed="true"]{ border-color: var(--gold); }
+
+#language-bar{ display: flex; flex: none; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+#language-bar button{ flex: 1; min-height: 40px; font-size: 16px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--field); border-radius: 20px; }
+#language-bar button:hover{ background: var(--hover); }
+#language-bar .close{ flex: none; width: 40px; font-size: 24px; line-height: 1; color: var(--muted); border: 0; }
+
+/* ---- Arabic, Pashto and Dari: from right to left ---- */
+[dir="rtl"]{ --heading: "El Messiri", "Segoe UI", "Geeza Pro", "Noto Naskh Arabic", Tahoma, sans-serif; }     /* El Messiri here has only the Latin letters */
+[dir="rtl"] body{ line-height: 1.65; }
+[dir="rtl"] h2, [dir="rtl"] h3{ line-height: 1.5 !important; }
+[dir="rtl"] body *{ letter-spacing: normal !important; }        /* the letters are joined */
+[dir="rtl"] .tools input{ padding: 0 42px 0 14px; background-position: right 14px center; }
+[dir="rtl"] #list button{ padding: 10px 10px 10px 14px; }
+[dir="rtl"] #strip li{ line-height: 1.45; }
+[dir="rtl"] .month-scroll th:first-child{ white-space: normal; }
+/* English names and numbers inside keep their own direction, at the right-hand side */
+[dir="rtl"] #list b, [dir="rtl"] .city, [dir="rtl"] .hero h2, [dir="rtl"] .nearby span, [dir="rtl"] .finder-list b, [dir="rtl"] #month h2, [dir="rtl"] #mine h2, [dir="rtl"] .address, [dir="rtl"] .phone, [dir="rtl"] .links b{ unicode-bidi: plaintext; text-align: right; }
+[dir="rtl"] .rows a{ unicode-bidi: isolate; }
+[dir="rtl"] .azan-line{ grid-template-columns: minmax(0, 1fr); gap: 2px; }       /* room for the English names */
+[dir="rtl"] .meaning[dir="ltr"]{ text-align: left; }
+[dir="rtl"] .leaflet-control-layers-base label{ direction: rtl; text-align: right; }
+
 /* ---- Dark theme ---- */
 :root{ --heart: #c2284a; color-scheme: light; }
 [data-theme="dark"]{
@@ -790,11 +832,12 @@ button.write{ width: 100%; min-height: 48px; font-weight: 600; color: white; bac
 @media (max-width: 760px){
     body{ grid-template-rows: auto 34% minmax(0, 1fr); height: 100dvh; }
     .top{ min-height: calc(132px + env(safe-area-inset-top)); padding-top: calc(10px + env(safe-area-inset-top)); }
-    .top::before{ bottom: 52px; height: 44px; background-size: auto 44px; }
-    .top h1{ padding-right: 92px; font-size: min(23px, 6vw); }
+    .top::before{ bottom: 52px; height: 44px; background-size: auto 44px; opacity: 0.3; }       /* faint: the next prayer is written over it */
+    .top h1{ padding-inline-end: 136px; font-size: min(23px, 6vw); }
     .top #hijri{ display: none; }
-    #theme, #azan-open{ top: calc(10px + env(safe-area-inset-top)); right: 10px; }
-    #azan-open{ right: 54px; }
+    #theme, #azan-open, #language-open{ top: calc(10px + env(safe-area-inset-top)); inset-inline-end: 10px; }
+    #azan-open{ inset-inline-end: 54px; }
+    #language-open{ inset-inline-end: 98px; }
     #strip{ height: 53px; padding: 4px 6px; }
     #strip li{ padding-top: 3px; }
     .tabs{ order: 2; padding-bottom: env(safe-area-inset-bottom); }
@@ -815,14 +858,15 @@ button.write{ width: 100%; min-height: 48px; font-weight: 600; color: white; bac
 
 @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px){
     .big-map-bar{ display: block; }
-    .top p{ padding-right: 78px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .top p{ padding-inline-end: 138px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .phone, .fix{ display: inline-flex; align-items: center; min-height: 44px; }
     .hero{ height: 170px; }
-    .hero img.drawn{ padding: 14px 20px 62px 130px; }
+    .hero img.drawn{ padding: 14px 20px 62px; padding-inline-start: 130px; }
     .hero h2{ font-size: 23px; }
 }
 @media (max-width: 400px){ .top p{ font-size: 13px; letter-spacing: -0.01em; } }
 @media (max-width: 760px) and (min-height: 501px){
+    .top p{ margin-top: 14px; padding: 0; }       /* below the buttons */
     body.masjid-open[data-tab="masjids"]{ grid-template-rows: auto 22% minmax(0, 1fr); }
     body.masjid-open:not(.big-map) .leaflet-control-zoom, body.masjid-open:not(.big-map) .leaflet-control-scale{ display: none; }
     body.big-map[data-tab="masjids"]{ grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -831,12 +875,12 @@ button.write{ width: 100%; min-height: 48px; font-weight: 600; color: white; bac
 @media (max-height: 500px) and (max-width: 1000px){      /* on its side: map left, list right */
     body, body:not([data-tab="masjids"]){ grid-template: 48px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "top top" "map panel"; height: 100dvh; }
     body:not([data-tab="masjids"]) #map{ display: block; }
-    .top{ display: flex; align-items: center; gap: 16px; min-height: 0; padding: 0 calc(8px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left)); border-right: 0; }
+    .top{ display: flex; align-items: center; gap: 16px; min-height: 0; padding: 0 calc(8px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left)); border-inline-end: 0; }
     .top::before, .top::after, .top #hijri, #strip{ display: none !important; }
     .top h1{ flex: none; padding: 0; font-size: 20px; }
     .top p{ margin: 0; }
-    #theme, #azan-open{ top: 3px; }
-    .panel{ border-right: 0; padding-right: env(safe-area-inset-right); }
+    #theme, #azan-open, #language-open{ top: 3px; }
+    .panel{ border-inline-end: 0; padding-right: env(safe-area-inset-right); }
     .tabs{ order: 0; padding: 0; }
     .tabs button{ min-height: 40px; font-size: 14px; }
     .tabs svg{ display: none; }

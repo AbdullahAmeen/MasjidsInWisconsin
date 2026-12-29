@@ -30,7 +30,7 @@ function noticeList(masjid) {
         item.append(make('b', '', notice.title));
         if (notice.text) item.append(make('span', '', notice.text));
         if (/^https?:\/\//.test(notice.link || '')) {
-            var a = make('a', '', 'Read more');
+            var a = make('a', '', t('Read more'));
             a.href = notice.link;
             a.target = '_blank';
             a.rel = 'noopener';
@@ -45,11 +45,9 @@ function noticeList(masjid) {
 function iqamahParts(masjid) {
     var news = updates[masjid.id] || {};
     if (!news.iqamah) {
-        var ask = make('p', 'note', 'We don\u2019t have this masjid\u2019s iqamah times yet. Do you help run it? ');
-        var tell = make('a', '', 'Send them to us');
+        var tell = make('a');
         tell.href = writeTo('Iqamah times: ' + masjid.name);
-        ask.append(tell, '.');
-        return [ask];
+        return [fillText(make('p', 'note'), t('We don\u2019t have this masjid\u2019s iqamah times yet. Do you help run it? <1>Send them to us</1>.'), [tell])];
     }
     var starts = prayerTimes(masjid, 0);
     var table = make('table', 'iqamah');
@@ -61,11 +59,11 @@ function iqamahParts(masjid) {
         var head = make('th', '', prayer[0]);
         head.scope = 'row';
         row.append(head);
-        row.insertCell().textContent = later ? clock(new Date(starts[prayer[1]].getTime() + later[1] * 60000)) : time;
+        row.insertCell().textContent = later ? clock(new Date(starts[prayer[1]].getTime() + later[1] * 60000)) : timeText(time);
     });
     var old = news.updated && news.updated < dayText(wisconsinDay(-45));
-    return [table, make('p', 'note', 'Iqamah times from the masjid' + (news.updated ? ', updated ' + news.updated : '') + '.' +
-        (old ? ' They may have changed since, so please check.' : ''))];
+    return [table, make('p', 'note', (news.updated ? t('Iqamah times from the masjid, updated {date}.', {date: news.updated}) : t('Iqamah times from the masjid.')) +
+        (old ? t(' They may have changed since, so please check.') : ''))];
 }
 
 // ---------- The masjid that the visitor follows ----------
@@ -87,15 +85,15 @@ function drawMine() {
     if (!mine) return;
     var next = nextJumuah(mine);
     var buttons = make('div', 'away-links');
-    var directions = make('a', '', 'Directions');
+    var directions = make('a', '', t('Directions'));
     directions.href = directionsTo(mine);
     directions.target = '_blank';
     directions.rel = 'noopener';
-    buttons.append(plainButton('Open', '', function() { choose(mine, true); }), directions);
+    buttons.append(plainButton(t('Open'), '', function() { choose(mine, true); }), directions);
     mineCard.textContent = '';
-    mineCard.append(make('span', 'tag', 'My masjid'), make('h2', '', mine.name), noticeList(mine));
+    mineCard.append(make('span', 'tag', t('My masjid')), make('h2', '', mine.name), noticeList(mine));
     iqamahParts(mine).forEach(function(part) { mineCard.append(part); });
-    if (next) mineCard.append(make('p', '', 'Jumu\u2019ah: ' + next.map(function(row) { return (row[0] ? row[0] + ' ' : '') + row[1]; }).join(', ')));
+    if (next) mineCard.append(make('p', '', t('Jumu\u2019ah') + ': ' + next.map(function(row) { return (row[0] ? t(row[0]) + ' ' : '') + isolate(timeText(row[1])); }).join(t(', '))));
     mineCard.append(buttons);
 }
 
@@ -108,18 +106,18 @@ function drawNews() {
         name();
     });
     function name() {
-        follow.textContent = mine === chosen ? '\u2713 This is my masjid' : 'Make this my masjid';
+        follow.textContent = t(mine === chosen ? '\u2713 This is my masjid' : 'Make this my masjid');
         follow.setAttribute('aria-pressed', String(mine === chosen));
     }
     name();
     place.textContent = '';
     place.append(follow);
     if (noticesOf(chosen).length) {
-        var news = section('News');
+        var news = section(t('News'));
         news.append(noticeList(chosen));
         place.append(news);
     }
-    var iqamah = section('Iqamah');
+    var iqamah = section(t('Iqamah'));
     iqamahParts(chosen).forEach(function(part) { iqamah.append(part); });
     place.append(iqamah);
 }
@@ -175,7 +173,7 @@ function finderRow(masjid, words, late) {
         finder.close();
         choose(masjid, true);
     });
-    button.append(make('b', '', masjid.name), make('span', '', masjid.city + (here ? ' \u00b7 ' + miles(masjid).toFixed(1) + ' mi' : '')));
+    button.append(make('b', '', masjid.name), make('span', '', masjid.city + (here ? ' \u00b7 ' + milesText(miles(masjid)) : '')));
     words.forEach(function(line) { button.append(make('span', line[1], line[0])); });
     item.append(button);
     return item;
@@ -201,42 +199,42 @@ function drawFinder(message) {
     status.setAttribute('role', 'status');
     var items = make('ul', 'finder-list');
     known.forEach(function(k) {
-        var words = [[(k.row[0] || 'Jumu\u2019ah') + ' at ' + k.row[1], 'when']];
-        if (k.late) words.push([here ? 'Too late to get there today' : 'Already begun', '']);
-        else if (here) words.push(['Leave by ' + timeOf(k.leave) + ' (about ' + k.drive + ' min drive)', 'leave']);
-        if (k.missed && !k.late) words.push([k.missed[0] + ' at ' + k.missed[1] + (here ? ' is too soon to reach' : ' has begun'), '']);
+        var words = [[t('{name} at {time}', {name: t(k.row[0] || 'Jumu\u2019ah'), time: timeText(k.row[1])}), 'when']];
+        if (k.late) words.push([t(here ? 'Too late to get there today' : 'Already begun'), '']);
+        else if (here) words.push([t('Leave by {time} (about {n} min drive)', {time: timeText(timeOf(k.leave)), n: k.drive}), 'leave']);
+        if (k.missed && !k.late) words.push([t('{name} at {time}' + (here ? ' is too soon to reach' : ' has begun'), {name: t(k.missed[0]), time: timeText(k.missed[1])}), '']);
         items.append(finderRow(k.masjid, words, k.late));
     });
 
     finder.textContent = '';
-    finder.append(make('h2', '', 'Which Jumu\u2019ah can I make?'),
-        make('p', 'finder-day', (days ? '' : 'Today, ') + dayName(days)));
-    if (!here) finder.append(plainButton('Use my location', 'azan-power', locateFinder));
+    finder.append(make('h2', '', t('Which Jumu\u2019ah can I make?')),
+        make('p', 'finder-day', days ? dayName(days) : t('Today, {date}', {date: dayName(days)})));
+    if (!here) finder.append(plainButton(t('Use my location'), 'azan-power', locateFinder));
     finder.append(status);
     if (known.length) finder.append(items);
-    else finder.append(make('p', '', 'No Jumu\u2019ah in this app is within about three hours\u2019 drive of you.'));
+    else finder.append(make('p', '', t('No Jumu\u2019ah in this app is within about three hours\u2019 drive of you.')));
 
     if (here) unknown = unknown.filter(function(m) { return miles(m) < 40; }).sort(function(a, b) { return miles(a) - miles(b); }).slice(0, 4);
     if (here && unknown.length) {
         var others = make('ul', 'finder-list');
-        unknown.forEach(function(m) { others.append(finderRow(m, [['Time not known. ' + (m.phone ? 'Call ' + m.phone : 'Ask them first'), '']])); });
-        finder.append(make('h3', '', 'Also close to you'), others);
+        unknown.forEach(function(m) { others.append(finderRow(m, [[m.phone ? t('Time not known. Call {phone}', {phone: m.phone}) : t('Time not known. Ask them first'), '']])); });
+        finder.append(make('h3', '', t('Also close to you')), others);
     }
     var buttons = make('div', 'month-actions');
-    buttons.append(plainButton('Close', '', function() { finder.close(); }));
-    finder.append(make('p', 'note', 'We know the time for ' + masjids.filter(nextJumuah).length + ' of ' + masjids.length + ' masjids. Drive times are rough guesses without traffic. Times can change, so check with the masjid.'), buttons);
+    buttons.append(plainButton(t('Close'), '', function() { finder.close(); }));
+    finder.append(make('p', 'note', t('We know the time for {n} of {all} masjids. Drive times are rough guesses without traffic. Times can change, so check with the masjid.', {n: masjids.filter(nextJumuah).length, all: masjids.length})), buttons);
 }
 
 function locateFinder() {
-    if (!navigator.geolocation) return drawFinder('This browser can\u2019t share your location.');
-    drawFinder('Finding your location\u2026');
+    if (!navigator.geolocation) return drawFinder(t('This browser can\u2019t share your location.'));
+    drawFinder(t('Finding your location\u2026'));
     navigator.geolocation.getCurrentPosition(function(position) {
         here = L.latLng(position.coords.latitude, position.coords.longitude);
         showList();
         visitorAt(here);
         drawFinder('');
     }, function(error) {
-        drawFinder(error.code === 1 ? 'Location is blocked. Allow it in your browser to see when to leave.' : 'Your location wasn\u2019t found. Please try again.');
+        drawFinder(t(error.code === 1 ? 'Location is blocked. Allow it in your browser to see when to leave.' : 'Your location wasn\u2019t found. Please try again.'));
     }, {timeout: 15000, maximumAge: 60000});
 }
 
@@ -250,7 +248,7 @@ finder.addEventListener('click', function(e) { if (e.target === finder) finder.c
 
 // ---------- Start ----------
 function refreshMine() {
-    finderButton.textContent = wisconsinDay(0).getDay() === 5 && daysToFriday() === 0 ? 'Jumu\u2019ah today: which can I make?' : 'Which Jumu\u2019ah can I make?';
+    finderButton.textContent = t(wisconsinDay(0).getDay() === 5 && daysToFriday() === 0 ? 'Jumu\u2019ah today: which can I make?' : 'Which Jumu\u2019ah can I make?');
     if (!mineCard.contains(document.activeElement)) drawMine();
 }
 refreshMine();

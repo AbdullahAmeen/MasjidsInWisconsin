@@ -23,7 +23,7 @@ var zoneFits = ['America/Chicago', 'America/Menominee', 'US/Central', 'CST6CDT',
 function visitorAt(spot) {
     // a listed masjid close by counts too: one of them is across the river in Minnesota
     var covered = inWisconsin(spot) || masjids.some(function(m) { return spot.distanceTo(m.latlng) < 16000; });
-    away = covered ? null : {name: 'Your location', city: 'Your location', latlng: spot, zone: deviceZone};
+    away = covered ? null : {name: t('Your location'), city: t('Your location'), latlng: spot, zone: deviceZone};
     remember('away', covered ? '' : spot.lat + ',' + spot.lng);
     awayCard.hidden = covered;
     if (away) drawAway();
@@ -32,14 +32,14 @@ function visitorAt(spot) {
 
 function findVisitor(message) {
     if (!navigator.geolocation) {
-        message.textContent = 'This browser can\u2019t share your location.';
+        message.textContent = t('This browser can\u2019t share your location.');
         return;
     }
-    message.textContent = 'Finding your location\u2026';
+    message.textContent = t('Finding your location\u2026');
     navigator.geolocation.getCurrentPosition(function(position) {
         visitorAt(L.latLng(position.coords.latitude, position.coords.longitude));
     }, function(error) {
-        message.textContent = error.code === 1 ? 'Location is blocked. Allow it in your browser to see your prayer times.' : 'Your location wasn\u2019t found. Please try again.';
+        message.textContent = t(error.code === 1 ? 'Location is blocked. Allow it in your browser to see your prayer times.' : 'Your location wasn\u2019t found. Please try again.');
     }, {timeout: 15000, maximumAge: 600000});
 }
 
@@ -47,23 +47,23 @@ function drawAway() {
     var message = make('p', 'note');
     message.setAttribute('role', 'status');
     var close = plainButton('\u00d7', 'away-close', function() { awayCard.hidden = true; });
-    close.setAttribute('aria-label', 'Hide this message');
+    close.setAttribute('aria-label', t('Hide this message'));
     awayCard.textContent = '';
-    awayCard.append(close, make('h2', '', 'Your masjid isn\u2019t in this app yet'),
-        make('p', '', (away ? 'You are outside Wisconsin' : 'It looks like you are outside Wisconsin') +
-            ', and this app only lists masjids there for now. You can still use the standard prayer times for your location, and the other resources here.'));
+    awayCard.append(close, make('h2', '', t('Your masjid isn\u2019t in this app yet')),
+        make('p', '', t((away ? 'You are outside Wisconsin' : 'It looks like you are outside Wisconsin') +
+            ', and this app only lists masjids there for now. You can still use the standard prayer times for your location, and the other resources here.')));
     if (away) {
         var times = make('div', 'prayers');
-        times.append(make('h3', '', 'Prayer start times today'), timesTable(away, 0),
-            plainButton('See the next 30 days', 'month-button', function() { showMonth(away); }),
-            plainButton('Set the azan for these times', 'month-button', function() { openAzan(away); }));
-        awayCard.append(times, make('p', 'note', 'Calculated with the ISNA method, which is used in North America. Masjids in your area may use another method, so check with them, above all for Fajr and Isha.'));
+        times.append(make('h3', '', t('Prayer start times today')), timesTable(away, 0),
+            plainButton(t('See the next 30 days'), 'month-button', function() { showMonth(away); }),
+            plainButton(t('Set the azan for these times'), 'month-button', function() { openAzan(away); }));
+        awayCard.append(times, make('p', 'note', t('Calculated with the ISNA method, which is used in North America. Masjids in your area may use another method, so check with them, above all for Fajr and Isha.')));
     } else {
-        awayCard.append(plainButton('Show prayer times for my location', 'write', function() { findVisitor(message); }));
+        awayCard.append(plainButton(t('Show prayer times for my location'), 'write', function() { findVisitor(message); }));
     }
     var others = make('div', 'away-links');
-    others.append(plainButton('Read the Quran', '', function() { openTab('quran'); }), plainButton('Resources', '', function() { openTab('more'); }));
-    if (away) others.append(plainButton('Update my location', '', function() { findVisitor(message); }));
+    others.append(plainButton(t('Read the Quran'), '', function() { openTab('quran'); }), plainButton(t('Resources'), '', function() { openTab('more'); }));
+    if (away) others.append(plainButton(t('Update my location'), '', function() { findVisitor(message); }));
     awayCard.append(message, others);
     awayCard.hidden = false;
 }

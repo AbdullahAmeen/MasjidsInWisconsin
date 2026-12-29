@@ -8,7 +8,7 @@ function remember(name, value) {
 }
 
 // ---------- Map and basemaps ----------
-var map = L.map('map', {zoomControl: false});
+var map = L.map('map', {zoomControl: false, minZoom: 2, maxZoom: 20});
 
 function link(url, text) {
     return '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
@@ -45,7 +45,7 @@ var esriStreets = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
     maxZoom: 20,
     maxNativeZoom: 19,
     attribution: credit(link('https://www.esri.com', 'Esri'), ', HERE, Garmin, USGS, OpenStreetMap contributors')
-}).addTo(map);       // the map that opens first
+});
 
 var esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     minZoom: 2,
@@ -62,7 +62,7 @@ function showCredit(open) {
     var focused = box.contains(document.activeElement);
     clearTimeout(creditTimer);
     box.classList.toggle('folded', !open);
-    map.attributionControl.setPrefix('<button type="button" class="credit-button" aria-label="Map credits" aria-expanded="' + open + '">' +
+    map.attributionControl.setPrefix('<button type="button" class="credit-button" aria-label="' + t('Map credits') + '" aria-expanded="' + open + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg></button>');
     if (focused) box.querySelector('button').focus();
 }
@@ -73,9 +73,14 @@ function showCreditBriefly() {
 map.attributionControl.getContainer().addEventListener('click', function(e) {
     if (e.target.closest('.credit-button')) showCredit(this.classList.contains('folded'));
 });
-map.on('baselayerchange', showCreditBriefly);
+var mapPicked = false;      // true once the visitor picks a map from the menu
+var firstMap = null;        // the one that comes with the theme, see setTheme()
+map.on('baselayerchange', function(e) {
+    if (e.layer !== firstMap) mapPicked = true;
+    showCreditBriefly();
+});
 showCreditBriefly();
-L.control.zoom({position: 'topright'}).addTo(map);
+L.control.zoom({position: 'topright', zoomInTitle: t('Zoom in'), zoomOutTitle: t('Zoom out')}).addTo(map);
 L.control.scale({position: 'topleft', maxWidth: 80}).addTo(map);
 
 
@@ -93,7 +98,7 @@ var masjids = masjidsinwisconsin.features.map(function(feature) {
         address: p.Address,
         city: place[place.length - 2] + ', ' + place[place.length - 1].slice(0, 2),
         phone: p.Contact,
-        photo: image ? image[1] : 'img/Masjid.png?v=11',
+        photo: image ? image[1] : 'img/Masjid.png?v=12',
         drawn: !image,      // no photo yet: show the drawing
         website: website ? website[1] : '',
         id: id,
@@ -113,7 +118,7 @@ masjids.sort(function(a, b) { return a.name.localeCompare(b.name); });
 function pin(size, chosen) {
     return L.divIcon({
         className: 'pin' + (chosen ? ' chosen' : ''),
-        html: '<img src="img/Masjid.png?v=11" alt="">',
+        html: '<img src="img/Masjid.png?v=12" alt="">',
         iconSize: [size, size]
     });
 }
@@ -154,9 +159,9 @@ L.Control.ShowAll = L.Control.extend({
         var bar = L.DomUtil.create('div', 'leaflet-bar');
         var button = L.DomUtil.create('a', 'show-all', bar);
         button.href = '#';
-        button.title = 'Show all masjids';
+        button.title = t('Show all masjids');
         button.setAttribute('role', 'button');
-        button.setAttribute('aria-label', 'Show all masjids');
+        button.setAttribute('aria-label', button.title);
         button.innerHTML = '&#8962;';
         L.DomEvent.disableClickPropagation(bar);
         L.DomEvent.on(button, 'click', function(e) {
@@ -174,7 +179,7 @@ var bigMapButton = null;
 function setBigMap(on) {
     document.body.classList.toggle('big-map', on);
     bigMapButton.setAttribute('aria-pressed', String(on));
-    bigMapButton.title = on ? 'Show the list' : 'Make the map bigger';
+    bigMapButton.title = t(on ? 'Show the list' : 'Make the map bigger');
     bigMapButton.setAttribute('aria-label', bigMapButton.title);
     map.invalidateSize({pan: false});
 }
@@ -198,12 +203,12 @@ L.Control.BigMap = L.Control.extend({
 new L.Control.BigMap({position: 'topleft'}).addTo(map);
 setBigMap(false);
 
-L.control.layers({
-    'Esri Streets': esriStreets,
-    'Light or dark, like the app': themeMap,
-    'OpenStreetMap': openStreetMap,
-    'Esri Satellite': esriImagery
-}, null, {position: 'topright'}).addTo(map);
+var baseMaps = {};
+baseMaps[t('Esri Streets')] = esriStreets;
+baseMaps[t('Light or dark, like the app')] = themeMap;
+baseMaps['OpenStreetMap'] = openStreetMap;
+baseMaps[t('Esri Satellite')] = esriImagery;
+L.control.layers(baseMaps, null, {position: 'topright'}).addTo(map);
 
 
 // ---------- List ----------
@@ -268,6 +273,8 @@ function miles(masjid) {
     return here.distanceTo(masjid.latlng) / 1609.344;
 }
 
+function milesText(n) { return isolate(n.toFixed(1)) + ' ' + t('mi'); }
+
 // Saved masjids stay on this device
 var saved = (remember('saved') || '').split(' ').filter(Boolean);
 
@@ -284,12 +291,12 @@ function has(service) {
     return function(masjid) { return masjid.services.indexOf(service) !== -1; };
 }
 var filters = [
-    ['Saved', isSaved, 'rose', '<path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/>'],
-    ['Jumu\u2019ah times', function(masjid) { return masjid.jumuah.length > 0; }, 'amber', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'],
-    ['Children\u2019s classes', has('school'), 'blue', '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/>'],
-    ['Women\u2019s space', has('women'), 'violet', '<path d="M12 3a4.5 4.5 0 0 1 4.5 4.5c0 2-.6 3.300-1.600 4.300L19.500 20.500h-15l4.600-8.700c-1-1-1.600-2.300-1.600-4.300A4.500 4.500 0 0 1 12 3z"/><circle cx="12" cy="8" r="1.800"/>'],
-    ['Funeral services', has('funeral'), 'slate', '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'],
-    ['Wheelchair', has('wheelchair'), 'green', '<circle cx="10" cy="4" r="1.6"/><path d="M10 8v6.500h5.500l2.500 5M10 11h4.500M7.300 11.800a5 5 0 1 0 6.900 6.400"/>']
+    [t('Saved'), isSaved, 'rose', '<path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/>'],
+    [t('Jumu\u2019ah times'), function(masjid) { return masjid.jumuah.length > 0; }, 'amber', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'],
+    [t('Children\u2019s classes'), has('school'), 'blue', '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/>'],
+    [t('Women\u2019s space'), has('women'), 'violet', '<path d="M12 3a4.5 4.5 0 0 1 4.5 4.5c0 2-.6 3.300-1.600 4.300L19.500 20.500h-15l4.600-8.700c-1-1-1.600-2.300-1.600-4.300A4.500 4.500 0 0 1 12 3z"/><circle cx="12" cy="8" r="1.800"/>'],
+    [t('Funeral services'), has('funeral'), 'slate', '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'],
+    [t('Wheelchair'), has('wheelchair'), 'green', '<circle cx="10" cy="4" r="1.6"/><path d="M10 8v6.500h5.500l2.500 5M10 11h4.500M7.300 11.800a5 5 0 1 0 6.900 6.400"/>']
 ];
 var activeFilters = [];
 
@@ -323,14 +330,14 @@ function showList() {
         button.type = 'button';
         var text = make('span', 'words');
         text.append(make('b', '', masjid.name), make('span', 'city', masjid.city));
-        if (masjid.jumuah.length) text.append(make('span', 'tag', 'Jumu\u2019ah ' + masjid.jumuah[0][1]));
-        if (isSaved(masjid)) text.append(make('span', 'tag saved', '\u2665 Saved'));
+        if (masjid.jumuah.length) text.append(make('span', 'tag', t('Jumu\u2019ah {time}', {time: timeText(masjid.jumuah[0][1])})));
+        if (isSaved(masjid)) text.append(make('span', 'tag saved', '\u2665 ' + t('Saved')));
         var arch = make('span', 'arch');
         arch.append(make('span', 'drawing'));       // the same drawing for all; the photo is on the masjid's page
         var shadow = make('span', 'arch-shadow');       // the arch is cut out with a mask, which would cut its own shadow too
         shadow.append(arch);
         button.append(shadow, text);
-        if (here) button.append(make('span', 'miles', miles(masjid).toFixed(1) + ' mi'));
+        if (here) button.append(make('span', 'miles', milesText(miles(masjid))));
         button.addEventListener('click', function() { choose(masjid, true); });
         var item = make('li');
         item.append(button);
@@ -339,10 +346,10 @@ function showList() {
 
     var savedOnly = activeFilters.indexOf(filters[0]) !== -1;
     statusLine.textContent = !found.length
-        ? (savedOnly && !saved.length ? 'Nothing saved yet. Open a masjid and tap the heart to keep it here.'
-            : activeFilters.length ? 'No masjid matches. Try turning off a filter.' : 'No masjid found. Try a city, such as Madison.')
-        : found.length + (found.length === 1 ? ' masjid' : ' masjids') + (here ? ', nearest first' : '') +
-            (activeFilters.length && !savedOnly ? ' known to match. Others may too, so ask them.' : '');
+        ? (savedOnly && !saved.length ? t('Nothing saved yet. Open a masjid and tap the heart to keep it here.')
+            : t(activeFilters.length ? 'No masjid matches. Try turning off a filter.' : 'No masjid found. Try a city, such as Madison.'))
+        : (rightToLeft ? t('Number of masjids: {n}', {n: found.length}) : found.length + (found.length === 1 ? ' masjid' : ' masjids')) + (here ? t(', nearest first') : '') +
+            (activeFilters.length && !savedOnly ? t(' known to match. Others may too, so ask them.') : '');
 }
 
 search.addEventListener('input', showList);
@@ -381,6 +388,10 @@ function ramadan() {
 
 // Islamic date of a calendar day from wisconsinDay()
 function hijri(day) {
+    if (rightToLeft) {
+        var parts = hijriParts(day);
+        return parts.day + ' ' + calendarNames[language].hijri[parts.month - 1] + ' ' + parts.year;
+    }
     return hijriText.format(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), 12)).replace(/ (AH|ERA\d)$/, '');
 }
 
@@ -397,11 +408,12 @@ function prayerTimes(masjid, add) {
     return new adhan.PrayerTimes(place, wisconsinDay(add, masjid.zone), method);
 }
 
-function clock(time, otherZone) {
-    return time.toLocaleTimeString('en-US', {timeZone: otherZone || zone, hour: 'numeric', minute: '2-digit'});
+function clock(time, otherZone, short) {
+    var text = time.toLocaleTimeString('en-US', {timeZone: otherZone || zone, hour: 'numeric', minute: '2-digit'});
+    return short ? text.replace(/\s[AP]M/, '') : timeText(text);        // short: without AM and PM
 }
 
-var prayers = [['Fajr', 'fajr'], ['Sunrise', 'sunrise'], ['Dhuhr', 'dhuhr'], ['Asr', 'asr'], ['Maghrib', 'maghrib'], ['Isha', 'isha']];
+var prayers = [[t('Fajr'), 'fajr'], [t('Sunrise'), 'sunrise'], [t('Dhuhr'), 'dhuhr'], [t('Asr'), 'asr'], [t('Maghrib'), 'maghrib'], [t('Isha'), 'isha']];
 
 // The next prayer; after Isha that is tomorrow's Fajr
 function nextPrayer(masjid) {
@@ -409,13 +421,13 @@ function nextPrayer(masjid) {
     var now = new Date();
     var next = prayers.filter(function(prayer) { return prayer[1] !== 'sunrise' && today[prayer[1]] > now; })[0];
     return next ? {name: next[0], key: next[1], time: today[next[1]]}
-        : {name: 'Fajr tomorrow', key: '', time: prayerTimes(masjid, 1).fajr};
+        : {name: t('Fajr tomorrow'), key: '', time: prayerTimes(masjid, 1).fajr};
 }
 
 function timeLeft(time) {
     var minutes = Math.max(1, Math.ceil((time - new Date()) / 60000));
     var hours = Math.floor(minutes / 60);
-    return 'in ' + (hours ? hours + ' h ' : '') + (minutes % 60 || !hours ? minutes % 60 + ' min' : '').trim();
+    return t('in {time}', {time: hoursText(hours, minutes % 60)});
 }
 
 function timesTable(masjid, add) {
@@ -453,7 +465,7 @@ function drawHeader() {
         now < t.fajr || now >= t.isha ? 'night' : now < t.sunrise ? 'dawn' : now < t.asr ? 'day' : now < t.maghrib ? 'late' : 'sunset';
     var line = document.getElementById('next');
     line.textContent = '';
-    line.append(make('b', '', next.name + ' ' + clock(next.time, place.zone)), ' ' + timeLeft(next.time) + ' \u00b7 ' + place.city.split(',')[0]);
+    line.append(make('b', '', next.name + ' ' + clock(next.time, place.zone, rightToLeft)), (rightToLeft ? ' \u00b7 ' : ' ') + timeLeft(next.time) + ' \u00b7 ' + place.city.split(',')[0]);
     document.getElementById('hijri').textContent = hijri(wisconsinDay(0, place.zone));
 
     // all of today's prayers in one strip; after Isha it marks tomorrow's Fajr
@@ -464,7 +476,7 @@ function drawHeader() {
         var isNext = prayer[1] === (next.key || 'fajr');
         var time = isNext ? next.time : t[prayer[1]];
         var cell = make('li', isNext ? 'now' : time < now ? 'past' : '');
-        cell.append(make('span', '', prayer[0]), make('b', '', clock(time, place.zone).replace(/ [AP]M/, '')));
+        cell.append(make('span', '', prayer[0]), make('b', '', clock(time, place.zone, true)));
         strip.append(cell);
     });
 }
@@ -511,16 +523,16 @@ function share(masjid, button) {
         navigator.share({title: masjid.name, text: masjid.name + ', ' + masjid.address, url: url}).catch(function() {});
     } else if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(function() {
-            button.lastChild.textContent = 'Link copied';
-            setTimeout(function() { button.lastChild.textContent = 'Share'; }, 2000);
-        }, function() { window.prompt('Copy this link', url); });
+            button.lastChild.textContent = t('Link copied');
+            setTimeout(function() { button.lastChild.textContent = t('Share'); }, 2000);
+        }, function() { window.prompt(t('Copy this link'), url); });
     } else {
-        window.prompt('Copy this link', url);
+        window.prompt(t('Copy this link'), url);
     }
 }
 
 function dayName(add) {
-    return wisconsinDay(add).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+    return dateText(wisconsinDay(add), 'long');
 }
 
 function plainButton(text, className, click) {
@@ -535,21 +547,21 @@ var shownDay = 0;       // days from today
 
 function prayerCard(masjid) {
     var card = make('div', 'prayers');
-    var move = make('div', 'days');
+    var move = make('div', 'days');     // browsers mirror its arrows in Arabic, Pashto and Dari
     var back = plainButton('\u2039', '', function() { shownDay--; drawTimes(masjid); });
     var on = plainButton('\u203a', '', function() { shownDay++; drawTimes(masjid); });
     back.id = 'day-back';
-    back.setAttribute('aria-label', 'Day before');
-    on.setAttribute('aria-label', 'Day after');
+    back.setAttribute('aria-label', t('Day before'));
+    on.setAttribute('aria-label', t('Day after'));
     var date = make('p', 'date');
     date.setAttribute('aria-live', 'polite');
     move.append(back, date, on);
 
     var asr = make('div', 'asr');
     asr.setAttribute('role', 'group');
-    asr.setAttribute('aria-label', 'Asr time');
-    asr.append(make('span', '', 'Asr'));
-    [['Standard', false], ['Hanafi (later)', true]].forEach(function(choice) {
+    asr.setAttribute('aria-label', t('Asr time'));
+    asr.append(make('span', '', t('Asr')));
+    [[t('Standard'), false], [t('Hanafi (later)'), true]].forEach(function(choice) {
         var button = plainButton(choice[0], '', function() {
             hanafi = choice[1];
             remember('asr', hanafi ? 'hanafi' : 'standard');
@@ -560,9 +572,9 @@ function prayerCard(masjid) {
         button.setAttribute('aria-pressed', String(hanafi === choice[1]));
         asr.append(button);
     });
-    card.append(make('h3', '', 'Prayer start times'), move, make('table', 'times'), asr,
-        plainButton('See the next 30 days', 'month-button', function() { showMonth(masjid); }),
-        plainButton('Set the azan for these times', 'month-button', function() { openAzan(masjid); }));
+    card.append(make('h3', '', t('Prayer start times')), move, make('table', 'times'), asr,
+        plainButton(t('See the next 30 days'), 'month-button', function() { showMonth(masjid); }),
+        plainButton(t('Set the azan for these times'), 'month-button', function() { openAzan(masjid); }));
     return card;
 }
 
@@ -579,14 +591,14 @@ var monthBox = document.getElementById('month');
 function asrName() { return hanafi ? 'Hanafi' : 'standard'; }
 
 function showMonth(masjid) {
-    showTimes(masjid, 'Prayer start times for 30 days. ISNA method, ' + asrName() + ' Asr. Fridays are highlighted.', 0, 29,
-        ['Day'].concat(prayers.map(function(p) { return p[0]; })), prayers.map(function(p) { return p[1]; }));
+    showTimes(masjid, t('Prayer start times for 30 days. ISNA method, ' + asrName() + ' Asr. Fridays are highlighted.'), 0, 29,
+        [t('Day')].concat(prayers.map(function(p) { return p[0]; })), prayers.map(function(p) { return p[1]; }));
 }
 
 function showRamadan(masjid) {
     var month = ramadan();
-    showTimes(masjid, 'Ramadan ' + month.year + ', expected dates. The fast is from Fajr to Maghrib. ISNA method, ' + asrName() + ' Asr. Fridays are highlighted.',
-        month.first, month.last, ['Day', 'Suhoor ends', 'Dhuhr', 'Asr', 'Iftar', 'Isha'], ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], true);
+    showTimes(masjid, t('Ramadan {year}, expected dates. The fast is from Fajr to Maghrib. ISNA method, ' + asrName() + ' Asr. Fridays are highlighted.', {year: month.year}),
+        month.first, month.last, ['Day', 'Suhoor ends', 'Dhuhr', 'Asr', 'Iftar', 'Isha'].map(function(name) { return t(name); }), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], true);
 }
 
 // A table of days, counted from today, in the pop-up
@@ -604,14 +616,14 @@ function showTimes(masjid, words, first, last, names, keys, numbered) {
         var day = wisconsinDay(i, masjid.zone);
         var row = rows.insertRow();
         if (day.getDay() === 5) row.className = 'friday';
-        var name = make('th', '', day.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}));
+        var name = make('th', '', dateText(day, 'short'));
         if (numbered) name.prepend(make('b', 'fast', String(i - first + 1)));
         name.scope = 'row';
         row.append(name);
-        keys.forEach(function(key) { row.insertCell().textContent = clock(times[key], masjid.zone).replace(/ [AP]M/, ''); });
+        keys.forEach(function(key) { row.insertCell().textContent = clock(times[key], masjid.zone, true); });
     }
     var buttons = make('div', 'month-actions');
-    buttons.append(plainButton('Print', '', function() { window.print(); }), plainButton('Close', '', function() { monthBox.close(); }));
+    buttons.append(plainButton(t('Print'), '', function() { window.print(); }), plainButton(t('Close'), '', function() { monthBox.close(); }));
     var scroll = make('div', 'month-scroll');
     scroll.append(table);
     monthBox.textContent = '';
@@ -627,42 +639,45 @@ function section(title) {
     return part;
 }
 
+// "Until March 14, 2027" has a date in it; the other labels are texts
+function jumuahLabel(label) {
+    return label.indexOf('Until ') === 0 ? t('Until {date}', {date: dateText(new Date(label.slice(6)), '', true)}) : t(label);
+}
+
 function jumuahCard(masjid) {
-    var part = section('Jumu\u2019ah');
+    var part = section(t('Jumu\u2019ah'));
     part.classList.add('jumuah');
     if (masjid.jumuah.length) {
         var table = make('table');
         masjid.jumuah.forEach(function(row) {
             var line = table.insertRow();
-            var head = make('th', '', row[0]);
+            var head = make('th', '', jumuahLabel(row[0]));
             head.scope = 'row';
             line.append(head);
-            line.insertCell().textContent = row[1];
+            line.insertCell().textContent = timeText(row[1]);
         });
-        part.append(table, make('p', 'note', 'Published by the source below, read on ' + detailsChecked + '. Times can change with the season.'));
+        part.append(table, make('p', 'note', t('Published by the source below, read on {date}. Times can change with the season.', {date: dateText(new Date(detailsChecked), '', true)})));
     } else {
-        var ask = make('p', 'note', 'We don\u2019t have a confirmed time for this one yet. Please ask them, and ');
-        var tell = make('a', '', 'send it to us');
+        var tell = make('a');
         tell.href = writeTo('Jumu\u2019ah time: ' + masjid.name);
-        ask.append(tell, ' if you know it.');
-        part.append(ask);
+        part.append(fillText(make('p', 'note'), t('We don\u2019t have a confirmed time for this one yet. Please ask them, and <1>send it to us</1> if you know it.'), [tell]));
     }
     return part;
 }
 
 function shortDay(add) {
-    return wisconsinDay(add).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+    return dateText(wisconsinDay(add), 'short');
 }
 
 // First and last day of Ramadan, or today and the last day once it has begun
 function ramadanPart(masjid) {
     var month = ramadan();
-    var part = section('Ramadan ' + month.year);
+    var part = section(t('Ramadan {year}', {year: month.year}));
     part.classList.add('ramadan');
     var table = make('table');
     var head = table.createTHead().insertRow();
     ['', 'Suhoor ends', 'Iftar'].forEach(function(name) {
-        var cell = make(name ? 'th' : 'td', '', name);
+        var cell = make(name ? 'th' : 'td', '', name && t(name));
         if (name) cell.scope = 'col';
         head.append(cell);
     });
@@ -670,39 +685,39 @@ function ramadanPart(masjid) {
     [Math.max(month.first, 0), month.last].forEach(function(add) {
         var times = prayerTimes(masjid, add);
         var row = rows.insertRow();
-        var day = make('th', '', add === 0 ? 'Today' : shortDay(add));
+        var day = make('th', '', add === 0 ? t('Today') : shortDay(add));
         day.scope = 'row';
-        day.append(make('small', '', 'Day ' + (add - month.first + 1)));
+        day.append(make('small', '', t('Day {n}', {n: add - month.first + 1})));
         row.append(day);
         row.insertCell().textContent = clock(times.fajr);
         row.insertCell().textContent = clock(times.maghrib);
     });
-    part.append(table, plainButton('See every day of Ramadan', 'ramadan-button', function() { showRamadan(masjid); }),
-        make('p', 'note', 'Expected dates. Your masjid announces the first day, and sets its own iqamah and Taraweeh times.'));
+    part.append(table, plainButton(t('See every day of Ramadan'), 'ramadan-button', function() { showRamadan(masjid); }),
+        make('p', 'note', t('Expected dates. Your masjid announces the first day, and sets its own iqamah and Taraweeh times.')));
     return part;
 }
 
 function qiblaPart(masjid) {
     var degrees = Math.round(adhan.Qibla(new adhan.Coordinates(masjid.latlng.lat, masjid.latlng.lng)));
-    var part = section('Qibla');
+    var part = section(t('Qibla'));
     part.classList.add('qibla');
     part.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/>' +
-        '<path class="ticks" d="M50 4v7M50 89v7M4 50h7M89 50h7"/><text x="50" y="23">N</text>' +
+        '<path class="ticks" d="M50 4v7M50 89v7M4 50h7M89 50h7"/><text x="50" y="23">' + t('N') + '</text>' +
         '<g transform="rotate(' + degrees + ' 50 50)"><path class="needle" d="M50 14 57 52H43z"/></g><circle class="hub" cx="50" cy="50" r="5"/></svg>');
     var words = make('div');
-    words.append(make('b', '', degrees + '\u00b0 northeast'), make('p', 'note', 'Measured clockwise from true north. A compass points to magnetic north, which is a few degrees off.'));
+    words.append(make('b', '', t('{n}\u00b0 northeast', {n: degrees})), make('p', 'note', t('Measured clockwise from true north. A compass points to magnetic north, which is a few degrees off.')));
     part.append(words);
     return part;
 }
 
 function nearbyPart(masjid) {
-    var part = section('Closest to here');
+    var part = section(t('Closest to here'));
     var items = make('ul', 'nearby');
     masjids.filter(function(other) { return other !== masjid; }).map(function(other) {
         return {masjid: other, miles: masjid.latlng.distanceTo(other.latlng) / 1609.344};
     }).sort(function(a, b) { return a.miles - b.miles; }).slice(0, 3).forEach(function(other) {
         var button = plainButton('', '', function() { choose(other.masjid, true); });
-        button.append(make('span', '', other.masjid.name), make('small', '', other.miles.toFixed(1) + ' mi'));
+        button.append(make('span', '', other.masjid.name), make('small', '', milesText(other.miles)));
         var item = make('li');
         item.append(button);
         items.append(item);
@@ -713,17 +728,17 @@ function nearbyPart(masjid) {
 
 function drawDetail(masjid) {
     detail.innerHTML = '';
-    var back = make('button', 'back', '\u2190 All masjids');
+    var back = make('button', 'back', t('\u2190 All masjids'));
     back.type = 'button';
     back.addEventListener('click', closeDetail);
 
     var hero = make('div', 'hero');
     var photo = make('img');
     photo.src = masjid.photo;
-    photo.alt = masjid.drawn ? '' : 'Photo of ' + masjid.name;
+    photo.alt = masjid.drawn ? '' : t('Photo of {name}', {name: masjid.name});
     if (masjid.drawn) photo.className = 'drawn';
     var title = make('div', 'title');
-    if (masjid.since) title.append(make('span', 'since', masjid.since));
+    if (masjid.since) title.append(make('span', 'since', t(masjid.since)));
     title.append(make('h2', '', masjid.name));
     hero.append(photo, title);
 
@@ -732,22 +747,22 @@ function drawDetail(masjid) {
         heart.setAttribute('aria-pressed', String(isSaved(masjid)));
     });
     heart.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/></svg>';
-    heart.setAttribute('aria-label', 'Save this masjid');
+    heart.setAttribute('aria-label', t('Save this masjid'));
     heart.setAttribute('aria-pressed', String(isSaved(masjid)));
 
     var body = make('div', 'body');
     var phoneLink = 'tel:' + masjid.phone.replace(/[^0-9+]/g, '');
     var phone = make('a', 'phone', masjid.phone);
     phone.href = phoneLink;
-    body.append(make('p', '', masjid.address));
+    body.append(make('p', 'address', masjid.address));
     if (masjid.phone) body.append(phone);
-    if (here) body.append(make('p', 'note', miles(masjid).toFixed(1) + ' miles from you, in a straight line'));
+    if (here) body.append(make('p', 'note', t('{n} miles from you, in a straight line', {n: miles(masjid).toFixed(1)})));
 
     var actions = make('div', 'actions');
-    actions.append(action('directions', 'Directions', directionsTo(masjid)));
-    if (masjid.phone) actions.append(action('call', 'Call', phoneLink));
-    if (masjid.website) actions.append(action('website', 'Website', masjid.website));
-    var shareButton = action('share', 'Share');
+    actions.append(action('directions', t('Directions'), directionsTo(masjid)));
+    if (masjid.phone) actions.append(action('call', t('Call'), phoneLink));
+    if (masjid.website) actions.append(action('website', t('Website'), masjid.website));
+    var shareButton = action('share', t('Share'));
     shareButton.addEventListener('click', function() { share(masjid, shareButton); });
     actions.append(shareButton);
 
@@ -756,34 +771,34 @@ function drawDetail(masjid) {
     body.append(actions, news);
 
     if (masjid.about || masjid.services.length) {
-        var about = section('About');
-        if (masjid.about) about.append(make('p', '', masjid.about));
+        var about = section(t('About'));
+        if (masjid.about) about.append(make('p', '', t(masjid.about)));
         if (masjid.services.length) {
             var services = make('ul', 'services');
-            masjid.services.forEach(function(key) { services.append(make('li', '', serviceNames[key])); });
+            masjid.services.forEach(function(key) { services.append(make('li', '', t(serviceNames[key]))); });
             about.append(services);
         }
         body.append(about);
     }
     shownDay = 0;
     body.append(jumuahCard(masjid), prayerCard(masjid),
-        make('p', 'note', 'Times are calculated for this location with the ISNA method. The masjid sets its own iqamah times, so please check with them.'),
+        make('p', 'note', t('Times are calculated for this location with the ISNA method. The masjid sets its own iqamah times, so please check with them.')),
         ramadanPart(masjid), qiblaPart(masjid), nearbyPart(masjid));
 
     if (masjid.sources.length) {
-        var from = make('p', 'note', 'Sources: ');
+        var from = make('p', 'note', t('Sources: '));
         masjid.sources.forEach(function(source, i) {
-            var a = make(source[1] ? 'a' : 'span', '', source[0]);
+            var a = make(source[1] ? 'a' : 'span', '', source[1] ? isolate(source[0]) : t(source[0]));
             if (source[1]) {
                 a.href = source[1];
                 a.target = '_blank';
                 a.rel = 'noopener';
             }
-            from.append(i ? ', ' : '', a);
+            from.append(i ? t(', ') : '', a);
         });
         body.append(from);
     }
-    var fix = make('a', 'fix', 'Something wrong? Tell the author');
+    var fix = make('a', 'fix', t('Something wrong? Tell the author'));
     fix.href = writeTo('Correction: ' + masjid.name);
     body.append(fix);
     detail.append(back, heart, hero, body);
@@ -848,10 +863,15 @@ var themeButton = document.getElementById('theme');
 
 function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    themeButton.setAttribute('aria-label', theme === 'dark' ? 'Use the light theme' : 'Use the dark theme');
+    themeButton.setAttribute('aria-label', t(theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'));
     themeButton.title = themeButton.getAttribute('aria-label');
     themeMap.clearLayers();
     themeTiles[theme].forEach(function(tiles) { themeMap.addLayer(tiles); });
+    if (mapPicked) return;
+    // the first map: a dark one for the dark theme, the streets for the light one
+    if (firstMap) firstMap.remove();
+    firstMap = theme === 'dark' ? themeMap : esriStreets;
+    firstMap.addTo(map);
 }
 setTheme(document.documentElement.dataset.theme);
 themeButton.addEventListener('click', function() {
@@ -866,17 +886,17 @@ var hereDot = null;
 
 near.addEventListener('click', function() {
     if (!navigator.geolocation) {
-        statusLine.textContent = 'This browser can\u2019t share your location. Search for your city instead.';
+        statusLine.textContent = t('This browser can\u2019t share your location. Search for your city instead.');
         return;
     }
     near.disabled = true;
-    statusLine.textContent = 'Finding your location\u2026';
+    statusLine.textContent = t('Finding your location\u2026');
     navigator.geolocation.getCurrentPosition(function(position) {
         near.disabled = false;
         here = L.latLng(position.coords.latitude, position.coords.longitude);
         if (hereDot) hereDot.remove();
         hereDot = L.circleMarker(here, {radius: 9, color: 'white', weight: 3, fillColor: '#1a73e8', fillOpacity: 1})
-            .bindTooltip('You are here').addTo(map);
+            .bindTooltip(t('You are here')).addTo(map);
         search.value = '';
         showList();
         visitorAt(here);
@@ -885,9 +905,9 @@ near.addEventListener('click', function() {
         map.fitBounds(L.latLngBounds([here].concat(nearest.map(function(m) { return m.latlng; }))), {padding: [50, 50], maxZoom: 14});
     }, function(error) {
         near.disabled = false;
-        statusLine.textContent = error.code === 1
+        statusLine.textContent = t(error.code === 1
             ? 'Location is blocked. Allow it in your browser, or search for your city.'
-            : 'Your location wasn\u2019t found. Search for your city instead.';
+            : 'Your location wasn\u2019t found. Search for your city instead.');
     }, {timeout: 15000, maximumAge: 60000});
 });
 

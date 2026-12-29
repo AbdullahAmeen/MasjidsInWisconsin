@@ -4,7 +4,7 @@
 // To add a voice: put NAME-2.mp3 and NAME-4.mp3 in audio/, and add it here, in sw.js and on the About page.
 // Uses make(), plainButton(), remember(), prayerTimes(), clock() and masjids from script.js, stopPlaying() from extras.js.
 
-var azanVoices = [['mustafa', 'Hafiz Mustafa \u00d6zcan'], ['makkah', 'Makkah'], ['shalqar', 'Shalqar masjid'], ['azeez', 'Aaqib Azeez']];
+var azanVoices = [['mustafa', t('Hafiz Mustafa \u00d6zcan')], ['makkah', t('Makkah')], ['shalqar', t('Shalqar masjid')], ['azeez', 'Aaqib Azeez']];
 var azan = {on: false, voice: 'mustafa', picked: false, count: 2, place: 'islamic-center-of-madison', prayers: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], before: 0, awake: false, spot: null};
 try { Object.assign(azan, JSON.parse(remember('azan')) || {}); } catch (e) {}
 
@@ -25,8 +25,8 @@ var azanLast = Date.now();  // everything up to this moment has been dealt with
 function saveAzan() {
     remember('azan', JSON.stringify(azan));
     azanButton.setAttribute('aria-pressed', String(azan.on));
-    azanButton.setAttribute('aria-label', azan.on ? 'Azan alert is on. Change it' : 'Set up the azan alert');
-    azanButton.title = azan.on ? 'Azan alert is on' : 'Azan alert';
+    azanButton.setAttribute('aria-label', t(azan.on ? 'Azan alert is on. Change it' : 'Set up the azan alert'));
+    azanButton.title = t(azan.on ? 'Azan alert is on' : 'Azan alert');
     drawNextAzan();
     keepAwake();
 }
@@ -47,7 +47,7 @@ function loadAzan() {
 // The place the times are for: a masjid, or the visitor's own spot in their own time zone
 function azanPlace() {
     if (azan.place === 'here' && azan.spot) {
-        return {name: 'My location', latlng: L.latLng(azan.spot[0], azan.spot[1]), zone: Intl.DateTimeFormat().resolvedOptions().timeZone};
+        return {name: t('My location'), latlng: L.latLng(azan.spot[0], azan.spot[1]), zone: Intl.DateTimeFormat().resolvedOptions().timeZone};
     }
     return masjids.filter(function(m) { return m.id === azan.place; })[0] || masjids[0];
 }
@@ -83,19 +83,19 @@ function stopAzan() {
 function announce(alert) {
     azanBanner.textContent = '';
     var words = make('div');
-    words.append(make('b', '', azan.before ? alert.name + ' is in ' + azan.before + ' minutes' : 'It is time for ' + alert.name),
-        make('span', '', clock(alert.prayer, alert.place.zone) + ' \u00b7 ' + alert.place.name));
-    var button = plainButton('Stop', '', stopAzan);
+    words.append(make('b', '', azan.before ? t('{prayer} is in {n} minutes', {prayer: alert.name, n: azan.before, time: hoursText(0, azan.before)}) : t('It is time for {prayer}', {prayer: alert.name})),
+        make('span', '', clock(alert.prayer, alert.place.zone) + ' \u00b7 ' + isolate(alert.place.name)));
+    var button = plainButton(t('Stop'), '', stopAzan);
     azanBanner.append(words, button);
     azanBanner.hidden = false;
     playAzan().catch(function() {
         // the browser wants a tap before it lets a page make a sound
-        button.replaceWith(plainButton('Play', '', function() { playAzan().catch(function() {}); }), plainButton('Close', '', stopAzan));
+        button.replaceWith(plainButton(t('Play'), '', function() { playAzan().catch(function() {}); }), plainButton(t('Close'), '', stopAzan));
     });
 }
 azanSound.addEventListener('ended', function() {
     var button = azanBanner.querySelector('button');
-    if (button) button.textContent = 'Close';
+    if (button) button.textContent = t('Close');
 });
 
 setInterval(function() {
@@ -144,8 +144,8 @@ azanNext.setAttribute('role', 'status');
 
 function drawNextAzan() {
     var next = azanAlerts().filter(function(alert) { return alert.at > Date.now(); })[0];
-    var text = !azan.on ? 'The azan alert is off.' : !next ? 'Choose at least one prayer.'
-        : 'Next: ' + next.name + ', ' + clock(new Date(next.at), next.place.zone) + ' \u00b7 ' + next.place.name;
+    var text = !azan.on ? t('The azan alert is off.') : !next ? t('Choose at least one prayer.')
+        : t('Next: {prayer}, {time} \u00b7 {place}', {prayer: next.name, time: clock(new Date(next.at), next.place.zone), place: next.place.name});
     if (azanNext.textContent !== text) azanNext.textContent = text;
 }
 
@@ -181,36 +181,36 @@ function drawAzan() {
         else stopAzan();
         azanBox.querySelector('.azan-power').focus();
     });
-    power.textContent = azan.on ? 'Turn the azan off' : 'Turn the azan on';
+    power.textContent = t(azan.on ? 'Turn the azan off' : 'Turn the azan on');
 
-    var places = [['here', 'My location (local time)']].concat(masjids.map(function(m) { return [m.id, m.name]; }));
-    var place = choice('Prayer times for', places, azanPlace().id || 'here', function(value, select) {
+    var places = [['here', t('My location (local time)')]].concat(masjids.map(function(m) { return [m.id, isolate(m.name)]; }));
+    var place = choice(t('Prayer times for'), places, azanPlace().id || 'here', function(value, select) {
         message.textContent = '';
         if (value !== 'here') {
             azan.place = value;
             return saveAzan();
         }
         var before = azanPlace().id || 'here';
-        message.textContent = 'Finding your location\u2026';
+        message.textContent = t('Finding your location\u2026');
         if (!navigator.geolocation) {
             select.value = before;
-            message.textContent = 'This browser can\u2019t share your location. Choose the masjid closest to you.';
+            message.textContent = t('This browser can\u2019t share your location. Choose the masjid closest to you.');
             return;
         }
         navigator.geolocation.getCurrentPosition(function(position) {
             azan.place = 'here';
             azan.spot = [position.coords.latitude, position.coords.longitude];
-            message.textContent = 'Using your location and your device\u2019s time zone. It is stored only on this device.';
+            message.textContent = t('Using your location and your device\u2019s time zone. It is stored only on this device.');
             saveAzan();
             visitorAt(L.latLng(azan.spot[0], azan.spot[1]));
         }, function() {
             select.value = before;
-            message.textContent = 'Your location wasn\u2019t found or is blocked. Choose the masjid closest to you.';
+            message.textContent = t('Your location wasn\u2019t found or is blocked. Choose the masjid closest to you.');
         }, {timeout: 15000, maximumAge: 600000});
     });
 
     var which = make('fieldset');
-    which.append(make('legend', '', 'Play at'));
+    which.append(make('legend', '', t('Play at')));
     prayers.forEach(function(prayer) {
         if (prayer[1] === 'sunrise') return;
         which.append(tick(prayer[0], azan.prayers.indexOf(prayer[1]) !== -1, function(on) {
@@ -220,19 +220,19 @@ function drawAzan() {
     });
 
     var buttons = make('div', 'month-actions');
-    buttons.append(plainButton('Listen', '', function() {
-        playAzan().catch(function() { message.textContent = 'The sound didn\u2019t play. Check your connection and volume, then try again.'; });
-    }), plainButton('Done', '', function() { azanBox.close(); }));
+    buttons.append(plainButton(t('Listen'), '', function() {
+        playAzan().catch(function() { message.textContent = t('The sound didn\u2019t play. Check your connection and volume, then try again.'); });
+    }), plainButton(t('Done'), '', function() { azanBox.close(); }));
 
     azanBox.textContent = '';
-    azanBox.append(make('h2', '', 'Azan alert'), azanNext, power, place, message,
-        choice('Voice', azanVoices, azan.voice, function(value) { azan.voice = value; azan.picked = true; saveAzan(); playAzan().catch(function() {}); }),
-        choice('Allahu Akbar', [[2, '2 times'], [4, '4 times']], azan.count, function(value) { azan.count = Number(value); azan.picked = true; saveAzan(); }),
-        choice('When', [[0, 'At the prayer time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before']],
+    azanBox.append(make('h2', '', t('Azan alert')), azanNext, power, place, message,
+        choice(t('Voice'), azanVoices, azan.voice, function(value) { azan.voice = value; azan.picked = true; saveAzan(); playAzan().catch(function() {}); }),
+        choice(t('Allahu Akbar'), [[2, t('2 times')], [4, t('4 times')]], azan.count, function(value) { azan.count = Number(value); azan.picked = true; saveAzan(); }),
+        choice(t('When'), [[0, t('At the prayer time')], [5, t('5 minutes before')], [10, t('10 minutes before')], [15, t('15 minutes before')], [30, t('30 minutes before')]],
             azan.before, function(value) { azan.before = Number(value); saveAzan(); }),
         which);
-    if ('wakeLock' in navigator) azanBox.append(tick('Keep the screen on while the app is open', azan.awake, function(on) { azan.awake = on; saveAzan(); }));
-    azanBox.append(make('p', 'note', 'The azan plays only while this app is open on your screen. If the phone is locked or the app is closed, it stays silent, so don\u2019t rely on it alone to wake up for Fajr.'), buttons);
+    if ('wakeLock' in navigator) azanBox.append(tick(t('Keep the screen on while the app is open'), azan.awake, function(on) { azan.awake = on; saveAzan(); }));
+    azanBox.append(make('p', 'note', t('The azan plays only while this app is open on your screen. If the phone is locked or the app is closed, it stays silent, so don\u2019t rely on it alone to wake up for Fajr.')), buttons);
     drawNextAzan();
 }
 
