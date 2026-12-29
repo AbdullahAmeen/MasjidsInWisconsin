@@ -4,7 +4,7 @@
 // Map tiles and recitations are not stored.
 // Raise the version after changing a css or js file or replacing a photo: here, in index.html (?v=),
 // and after Masjid.png in css/style.css and js/script.js.
-var version = 12;
+var version = 13;
 var store = 'masjids-' + version;
 var files = [
     './', 'privacy.html', 'manifest.webmanifest',

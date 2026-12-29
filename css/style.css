@@ -189,7 +189,7 @@ button{ cursor: pointer; }
     content: "";
     display: block;
     height: 100%;
-    background: url("../img/Masjid.png?v=12") 50% 84% / 82% auto no-repeat;
+    background: url("../img/Masjid.png?v=13") 50% 84% / 82% auto no-repeat;
     filter: drop-shadow(1.5px 2px 1.5px rgba(0, 25, 32, 0.55));
 }
 .arch .drawing::after{       /* the frame's shadow, falling inward from the top left */
@@ -714,8 +714,15 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .notices a{ color: var(--accent); }
 .follow{ width: 100%; min-height: 48px; margin: 0 0 14px; font-weight: 700; color: #032d38; background: var(--gold); border: 0; border-radius: 24px; }
 .follow[aria-pressed="true"]{ color: var(--accent); background: none; border: 2px solid var(--gold); }
-#finder-open{ display: block; width: calc(100% - 28px); min-height: 44px; margin: 0 14px 10px; font-weight: 700; color: #032d38; background: var(--gold); border: 0; border-radius: 22px; }
-#finder-open:hover, .follow:not([aria-pressed="true"]):hover{ background: #ffe27a; }
+.quick{ display: flex; gap: 8px; margin: 0 14px 10px; }
+.quick button{ min-height: 40px; padding: 4px 14px; font-size: 15px; font-weight: 600; color: var(--strong); background: var(--surface); border: 1px solid var(--field); border-radius: 20px; }
+.quick button:hover{ background: var(--hover); }
+#finder-open{ flex: 1; min-width: 0; }
+#finder-open.today{ font-weight: 700; color: #032d38; background: var(--gold); border-color: var(--gold); }       /* it stands out on Fridays */
+#filters-open{ flex: none; display: inline-flex; align-items: center; gap: 6px; }
+#filters-open svg{ width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#filters-open[aria-expanded="true"], #filters-open.on{ box-shadow: inset 0 0 0 2px var(--gold); }
+#finder-open.today:hover, .follow:not([aria-pressed="true"]):hover{ background: #ffe27a; }
 #finder{ width: min(480px, calc(100vw - 24px)); overflow-y: auto; }
 #finder h3{ margin: 16px 0 6px; font: 700 18px/1.2 var(--heading); color: var(--accent); }
 #finder .note{ margin: 10px 0; font-size: 14px; color: var(--muted); }

@@ -248,7 +248,9 @@ finder.addEventListener('click', function(e) { if (e.target === finder) finder.c
 
 // ---------- Start ----------
 function refreshMine() {
-    finderButton.textContent = t(wisconsinDay(0).getDay() === 5 && daysToFriday() === 0 ? 'Jumu\u2019ah today: which can I make?' : 'Which Jumu\u2019ah can I make?');
+    var today = wisconsinDay(0).getDay() === 5 && daysToFriday() === 0;
+    finderButton.textContent = t(today ? 'Jumu\u2019ah today: which can I make?' : 'Which Jumu\u2019ah can I make?');
+    finderButton.classList.toggle('today', today);
     if (!mineCard.contains(document.activeElement)) drawMine();
 }
 refreshMine();

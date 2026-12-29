@@ -98,7 +98,7 @@ var masjids = masjidsinwisconsin.features.map(function(feature) {
         address: p.Address,
         city: place[place.length - 2] + ', ' + place[place.length - 1].slice(0, 2),
         phone: p.Contact,
-        photo: image ? image[1] : 'img/Masjid.png?v=12',
+        photo: image ? image[1] : 'img/Masjid.png?v=13',
         drawn: !image,      // no photo yet: show the drawing
         website: website ? website[1] : '',
         id: id,
@@ -118,7 +118,7 @@ masjids.sort(function(a, b) { return a.name.localeCompare(b.name); });
 function pin(size, chosen) {
     return L.divIcon({
         className: 'pin' + (chosen ? ' chosen' : ''),
-        html: '<img src="img/Masjid.png?v=12" alt="">',
+        html: '<img src="img/Masjid.png?v=13" alt="">',
         iconSize: [size, size]
     });
 }
@@ -310,9 +310,23 @@ filters.forEach(function(filter) {
         var at = activeFilters.indexOf(filter);
         if (at === -1) activeFilters.push(filter); else activeFilters.splice(at, 1);
         chip.setAttribute('aria-pressed', String(at === -1));
+        drawFilterButton();
         showList();
     });
     document.getElementById('filters').append(chip);
+});
+
+// The chips stay folded away until asked for; the button shows how many are on
+var filterButton = document.getElementById('filters-open');
+
+function drawFilterButton() {
+    filterButton.querySelector('span').textContent = t('Filters') + (activeFilters.length ? ' (' + activeFilters.length + ')' : '');
+    filterButton.classList.toggle('on', activeFilters.length > 0);
+}
+filterButton.addEventListener('click', function() {
+    var chips = document.getElementById('filters');
+    chips.hidden = !chips.hidden;
+    filterButton.setAttribute('aria-expanded', String(!chips.hidden));
 });
 
 function showList() {
