@@ -14,7 +14,9 @@ function link(url, text) {
     return '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
 }
 
-var osmCredit = 'Basemap: &copy; ' + link('https://www.openstreetmap.org/copyright', 'OpenStreetMap') + ' contributors';
+function credit(owner, others) { return '<span class="credit">Map: &copy; ' + owner + others + '</span>'; }
+
+var osmCredit = credit(link('https://www.openstreetmap.org/copyright', 'OpenStreetMap'), ' contributors');
 
 // A quieter map that follows the light or dark theme, see setTheme()
 function esriTiles(name, sharpest) {
@@ -22,7 +24,7 @@ function esriTiles(name, sharpest) {
         minZoom: 2,
         maxZoom: 20,
         maxNativeZoom: sharpest,
-        attribution: 'Basemap: &copy; ' + link('https://www.esri.com', 'Esri') + ', Garmin, USGS, OpenStreetMap contributors'
+        attribution: credit(link('https://www.esri.com', 'Esri'), ', Garmin, USGS, OpenStreetMap contributors')
     });
 }
 var themeTiles = {
@@ -42,17 +44,37 @@ var esriStreets = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
     minZoom: 2,
     maxZoom: 20,
     maxNativeZoom: 19,
-    attribution: 'Basemap: &copy; ' + link('https://www.esri.com', 'Esri') + ', HERE, Garmin, USGS, OpenStreetMap contributors'
+    attribution: credit(link('https://www.esri.com', 'Esri'), ', HERE, Garmin, USGS, OpenStreetMap contributors')
 }).addTo(map);       // the map that opens first
 
 var esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     minZoom: 2,
     maxZoom: 20,
     maxNativeZoom: 19,
-    attribution: 'Basemap: &copy; ' + link('https://www.esri.com', 'Esri') + ', Maxar, Earthstar Geographics, GIS User Community'
+    attribution: credit(link('https://www.esri.com', 'Esri'), ', Maxar, Earthstar Geographics, GIS User Community')
 });
 
-map.attributionControl.setPrefix(false);      // only the map sources; the author is on the About page
+// The map's owners must be named on the map: shown for a few seconds, then folded into a small button.
+// All the credits are on the About page.
+var creditTimer;
+function showCredit(open) {
+    var box = map.attributionControl.getContainer();
+    var focused = box.contains(document.activeElement);
+    clearTimeout(creditTimer);
+    box.classList.toggle('folded', !open);
+    map.attributionControl.setPrefix('<button type="button" class="credit-button" aria-label="Map credits" aria-expanded="' + open + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg></button>');
+    if (focused) box.querySelector('button').focus();
+}
+function showCreditBriefly() {
+    showCredit(true);
+    creditTimer = setTimeout(function() { showCredit(false); }, 6000);
+}
+map.attributionControl.getContainer().addEventListener('click', function(e) {
+    if (e.target.closest('.credit-button')) showCredit(this.classList.contains('folded'));
+});
+map.on('baselayerchange', showCreditBriefly);
+showCreditBriefly();
 L.control.zoom({position: 'topright'}).addTo(map);
 L.control.scale({position: 'topleft', maxWidth: 80}).addTo(map);
 
@@ -71,7 +93,7 @@ var masjids = masjidsinwisconsin.features.map(function(feature) {
         address: p.Address,
         city: place[place.length - 2] + ', ' + place[place.length - 1].slice(0, 2),
         phone: p.Contact,
-        photo: image ? image[1] : 'img/Masjid.png?v=10',
+        photo: image ? image[1] : 'img/Masjid.png?v=11',
         drawn: !image,      // no photo yet: show the drawing
         website: website ? website[1] : '',
         id: id,
@@ -91,7 +113,7 @@ masjids.sort(function(a, b) { return a.name.localeCompare(b.name); });
 function pin(size, chosen) {
     return L.divIcon({
         className: 'pin' + (chosen ? ' chosen' : ''),
-        html: '<img src="img/Masjid.png?v=10" alt="">',
+        html: '<img src="img/Masjid.png?v=11" alt="">',
         iconSize: [size, size]
     });
 }

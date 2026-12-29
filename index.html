@@ -12,7 +12,7 @@
     <meta property="og:site_name" content="Minaret Map">
     <meta property="og:title" content="Minaret Map">
     <meta property="og:description" content="Find a masjid in Wisconsin: map, prayer times, Jumu'ah, directions, Quran and azan.">
-    <meta property="og:image" content="https://mapsandmathacademy.com/MasjidsInWisconsin/img/share.jpg?v=10">
+    <meta property="og:image" content="https://mapsandmathacademy.com/MasjidsInWisconsin/img/share.jpg?v=11">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Minaret Map, with a drawing of a masjid">
@@ -31,9 +31,9 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="img/icon-192.png">
     <link rel="apple-touch-icon" href="img/icon-apple.png">
-    <link rel="stylesheet" href="css/leaflet.css?v=10">
-    <link rel="stylesheet" href="css/MarkerCluster.css?v=10">
-    <link rel="stylesheet" href="css/style.css?v=10">
+    <link rel="stylesheet" href="css/leaflet.css?v=11">
+    <link rel="stylesheet" href="css/MarkerCluster.css?v=11">
+    <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 
@@ -94,6 +94,12 @@
     </div>
 
     <div id="page-about" hidden>
+        <div class="card about hello">
+            <h2>Minaret Map</h2>
+            <p>A free map to help people find masjids and Islamic centers in Wisconsin, made by Abdullah Ameen.</p>
+            <p>Is a masjid missing, or are its details out of date? Do you have an idea? Please write to me.</p>
+            <a class="write" id="write">Contact the author</a>
+        </div>
         <ul id="numbers" aria-label="The map in numbers"></ul>
         <div class="card about" id="install-card">
             <h2>Keep it on your phone</h2>
@@ -102,18 +108,23 @@
             <p class="note" id="install-help">On iPhone: tap Share, then Add to Home Screen. On Android: open the browser menu, then Add to Home screen.</p>
         </div>
         <div class="card about">
-            <h2>Abdullah Ameen</h2>
-            <p>I made this map to help people find masjids and Islamic centers in Wisconsin.</p>
-            <p>Do you have an idea or a thought? Is a masjid missing, or are its details out of date? Please write to me.</p>
-            <a class="write" id="write">Contact the author</a>
-        </div>
-        <div class="card about">
             <h2>Good to know</h2>
-            <p>Prayer times here are calculated, so ask your masjid for its iqamah and Jumu’ah times. Phone numbers and addresses can change.</p>
-            <p>Jumu’ah times, services and history come from each masjid’s own website where it has one, or from the source named on its page. <span id="checked"></span></p>
-            <p>Azan recordings, shortened: Hafiz Mustafa Özcan, shared with his permission. From Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Adhan_in_Shalqar_mosque.webm" target="_blank" rel="noopener">Shalqar</a> by Esetok (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">Makkah</a> by Seyfula Islam (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) and <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Aaqib Azeez</a> (CC0).</p>
-            <p>The Quran text, translations and recitation (Mishary Alafasy) come from <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>, and the Dari translation from <a href="https://quranenc.com" target="_blank" rel="noopener">QuranEnc</a>. The map is built with <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Other websites linked here are run by others.</p>
-            <p><a href="privacy.html">Your privacy</a>: no accounts, no ads and no tracking.</p>
+            <ul class="rows">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><div><b>Prayer times are calculated</b><span>They use the ISNA method. Ask your masjid for its iqamah and Jumu’ah times.</span></div></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5v-7h16v7zM6 13.5C6 9 10 8 12 5c2 3 6 4 6 8.5M12 5V2.5M10 20.5v-3a2 2 0 0 1 4 0v3"/></svg><div><b>Where the details come from</b><span>Jumu’ah times, services and history come from each masjid’s own website where it has one, or from the source named on its page. Phone numbers and addresses can change.</span><span id="checked"></span></div></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><div><b>Your privacy</b><span>No accounts, no ads and no tracking. <a href="privacy.html">Read more</a></span></div></li>
+            </ul>
+        </div>
+        <div class="card about" id="credits">
+            <h2>With thanks to</h2>
+            <ul class="rows">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6.5v13L9 17l6 2.5 5.5-2.5V4L15 6.5zM9 4v13M15 6.5v13"/></svg><div><b>Maps</b><span><a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data partners: HERE, Garmin, USGS, Maxar, Earthstar Geographics and the GIS User Community. Also © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</span></div></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/></svg><div><b>Quran</b><span>Text, translations and recitation (Mishary Alafasy) from <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>. Dari translation from <a href="https://quranenc.com" target="_blank" rel="noopener">QuranEnc</a>.</span></div></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4M12 5V3"/></svg><div><b>Azan recordings, shortened</b><span>Hafiz Mustafa Özcan, shared with his permission. From Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Adhan_in_Shalqar_mosque.webm" target="_blank" rel="noopener">Shalqar</a> by Esetok (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">Makkah</a> by Seyfula Islam (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) and <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Aaqib Azeez</a> (CC0).</span></div></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg><div><b>Open-source software</b><span><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> and <a href="https://github.com/Leaflet/Leaflet.markercluster" target="_blank" rel="noopener">Leaflet.markercluster</a> for the map, and <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noopener">Adhan</a> by Batoul Apps for the prayer times.</span></div></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5 12 4l7 15.5M7.8 13.5h8.4"/></svg><div><b>Fonts</b><span><a href="https://fonts.google.com/specimen/El+Messiri" target="_blank" rel="noopener">El Messiri</a> and <a href="https://fonts.google.com/specimen/Amiri+Quran" target="_blank" rel="noopener">Amiri Quran</a>.</span></div></li>
+            </ul>
+            <p class="note">Other websites linked here are run by others.</p>
         </div>
     </div>
     </div>
@@ -124,17 +135,17 @@
 <dialog id="finder" aria-label="Jumu’ah finder"></dialog>
 <div id="azan-banner" role="alert" hidden></div>
 
-<script src="js/leaflet.js?v=10"></script>
-<script src="js/smooth-wheel.js?v=10"></script>
-<script src="js/leaflet.markercluster.js?v=10"></script>
-<script src="js/adhan.min.js?v=10"></script>
-<script src="js/Masjids_Location.js?v=10"></script>
-<script src="js/masjid-details.js?v=10"></script>
-<script src="js/script.js?v=10"></script>
-<script src="js/extras.js?v=10"></script>
-<script src="js/azan.js?v=10"></script>
-<script src="js/visitor.js?v=10"></script>
-<script src="js/mymasjid.js?v=10"></script>
+<script src="js/leaflet.js?v=11"></script>
+<script src="js/smooth-wheel.js?v=11"></script>
+<script src="js/leaflet.markercluster.js?v=11"></script>
+<script src="js/adhan.min.js?v=11"></script>
+<script src="js/Masjids_Location.js?v=11"></script>
+<script src="js/masjid-details.js?v=11"></script>
+<script src="js/script.js?v=11"></script>
+<script src="js/extras.js?v=11"></script>
+<script src="js/azan.js?v=11"></script>
+<script src="js/visitor.js?v=11"></script>
+<script src="js/mymasjid.js?v=11"></script>
 
 </body>
 </html>
